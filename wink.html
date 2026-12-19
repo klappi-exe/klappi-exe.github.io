@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101b17">
+<title>wink trainer.</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0c1512;
+    --panel: #111e19;
+    --line: #293d33;
+    --line-light: #3b5446;
+    --text: #dfE8d9;
+    --muted: #94aa99;
+    --green: #b9d3ab;
+    --amber: #f2ba66;
+    --amber-dark: #332a1b;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { min-height: 100%; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse at 50% 24%, #17271f 0%, transparent 65%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button { font: inherit; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--amber); }
+
+  :focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 5px;
+  }
+
+  ::selection { background: var(--amber); color: var(--bg); }
+
+  .shell {
+    width: min(100% - 44px, 940px);
+    margin-inline: auto;
+    padding: 28px 0 32px;
+  }
+
+  .topbar, .brand, .back, .sound, .stage-top, .stage-bottom,
+  .section-label, .footer, .links, .status, .metric-title {
+    display: flex;
+    align-items: center;
+  }
+
+  .topbar {
+    justify-content: space-between;
+    padding-bottom: 21px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .back, .sound {
+    gap: 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+
+  .back svg, .sound svg { width: 17px; height: 17px; }
+
+  .brand {
+    gap: 9px;
+    color: var(--green);
+    font-size: 11px;
+    letter-spacing: .08em;
+  }
+
+  .brand svg { width: 31px; height: 17px; }
+
+  .sound {
+    padding: 7px 0 7px 10px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  .sound:hover, .sound[aria-pressed="true"] { color: var(--amber); }
+  .sound .waves { display: none; }
+  .sound[aria-pressed="true"] .waves { display: block; }
+  .sound[aria-pressed="true"] .mute { display: none; }
+
+  .intro {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin: 41px 0 27px;
+  }
+
+  .eyebrow {
+    color: var(--amber);
+    font-size: 11px;
+    letter-spacing: .12em;
+    margin: 0 0 12px;
+  }
+
+  h1 {
+    margin: 0;
+    font: 600 clamp(39px, 6.7vw, 66px)/1.04 var(--sans);
+    letter-spacing: -.065em;
+  }
+
+  h1 span { color: var(--amber); }
+
+  .intro-copy {
+    margin: 0 0 4px;
+    max-width: 264px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  .stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border: 1px solid var(--line-light);
+    border-radius: 14px;
+    background:
+      radial-gradient(ellipse at 50% 70%, #23382b 0%, #13231b 51%, #101c17 85%);
+    box-shadow: 0 18px 65px #0002, inset 0 0 80px #0002;
+  }
+
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    opacity: .18;
+    background: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 3px,
+      #0002 3px,
+      #0002 4px
+    );
+  }
+
+  .stage-top, .stage-bottom {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    z-index: 3;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .stage-top { top: 21px; }
+  .stage-bottom { bottom: 20px; }
+
+  .status { gap: 8px; color: var(--green); }
+
+  .led {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #a9cf91;
+    box-shadow: 0 0 10px #a9cf9170;
+  }
+
+  .stage.busy .led {
+    background: var(--amber);
+    box-shadow: 0 0 10px #f2ba6680;
+  }
+
+  .stage.busy .status { color: var(--amber); }
+
+  .view-label { letter-spacing: .06em; }
+
+  .lamp-indicator {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .lamp-indicator i {
+    display: block;
+    width: 16px;
+    height: 7px;
+    border: 1px solid #647b68;
+    border-radius: 2px;
+  }
+
+  .lamp-indicator.on { color: var(--amber); }
+  .lamp-indicator.on i {
+    background: var(--amber);
+    border-color: var(--amber);
+    box-shadow: 0 0 9px #f2ba6655;
+  }
+
+  .car {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    margin: 15px auto 9px;
+  }
+
+  .pod {
+    transform: translateY(58px);
+    transition: transform 230ms cubic-bezier(.28,.75,.25,1);
+  }
+
+  .lid {
+    opacity: 1;
+    transition: opacity 90ms 100ms;
+  }
+
+  .light-glow, .light-spill {
+    opacity: 0;
+    transition: opacity 120ms;
+  }
+
+  .lamp.up .pod { transform: translateY(0); }
+  .lamp.up .lid {
+    opacity: 0;
+    transition-delay: 0ms;
+  }
+
+  .lamp.up .light-glow, .light-spill.up {
+    opacity: 1;
+    transition-delay: 105ms;
+  }
+
+  .controls { margin-top: 26px; }
+
+  .section-label {
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 13px;
+  }
+
+  .section-label h2 {
+    margin: 0;
+    font: 400 12px var(--mono);
+    color: var(--green);
+  }
+
+  .section-label p {
+    margin: 0;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .button-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .control {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 106px;
+    padding: 17px 15px 15px;
+    background: #15241d;
+    color: var(--text);
+    border: 1px solid var(--line-light);
+    border-radius: 9px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: inset 0 1px 0 #ffffff04, 0 3px 0 #080f0c;
+    transition: background .15s, border-color .15s, transform .1s;
+    touch-action: manipulation;
+  }
+
+  .control:hover {
+    border-color: #718c72;
+    background: #1c3025;
+  }
+
+  .control:active, .control.active {
+    transform: translateY(2px);
+    border-color: var(--amber);
+    box-shadow: none;
+    background: #2b2c1d;
+  }
+
+  .control .icon {
+    width: 47px;
+    height: 24px;
+    color: var(--green);
+  }
+
+  .control .icon .lit { color: var(--amber); }
+
+  .control .label {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  kbd {
+    position: absolute;
+    right: 13px;
+    top: 14px;
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    height: 23px;
+    padding: 0 5px;
+    border: 1px solid #3a5243;
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    color: var(--muted);
+    font: 14px/1 var(--mono);
+    background: #101d17;
+  }
+
+  .control.special {
+    border-color: #6c5432;
+    background: #2a271a;
+    color: var(--amber);
+  }
+
+  .control.special:hover, .control.special.active {
+    background: #39301d;
+    border-color: var(--amber);
+  }
+
+  .special kbd {
+    background: #211f16;
+    border-color: #5d4c30;
+    color: var(--amber);
+    font-size: 10px;
+  }
+
+  .readout {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.45fr;
+    margin-top: 23px;
+    padding: 21px 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #101d17;
+  }
+
+  .metric {
+    min-width: 0;
+    padding: 0 24px;
+  }
+
+  .metric + .metric { border-left: 1px solid var(--line); }
+
+  .metric-title {
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 11px;
+  }
+
+  .metric-value {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    min-height: 32px;
+    font-size: 28px;
+    letter-spacing: -.06em;
+    font-variant-numeric: tabular-nums;
+    color: var(--green);
+  }
+
+  .metric-value small {
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .score .metric-value { color: var(--amber); }
+
+  .verdict {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .score-mark {
+    font-size: 10px;
+    color: #849887;
+  }
+
+  .fine-print {
+    color: #839b89;
+    font-size: 11px;
+    line-height: 1.7;
+    margin: 13px 0 0;
+  }
+
+  .footer {
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 39px;
+    padding-top: 21px;
+    border-top: 1px solid var(--line);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .links {
+    flex-wrap: wrap;
+    gap: 22px;
+  }
+
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .links a::after { content: "↗"; color: #72907b; }
+  .links a:hover::after { color: var(--amber); }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 700px) {
+    .shell { width: min(100% - 32px, 940px); padding-top: 17px; }
+    .intro { margin: 30px 0 22px; }
+    .intro-copy { max-width: 196px; font-size: 11px; }
+    .control { min-height: 99px; padding: 15px 11px 13px; }
+    .control .icon { width: 39px; }
+    .control .label { font-size: 11px; }
+    kbd { right: 8px; top: 10px; min-width: 20px; height: 20px; }
+    .button-grid { gap: 7px; }
+    .metric { padding: 0 17px; }
+    .car { margin: 25px auto 18px; }
+    .stage-top, .stage-bottom { left: 17px; right: 17px; }
+    .stage-top { top: 16px; }
+    .stage-bottom { bottom: 15px; }
+    .score-mark { display: none; }
+  }
+
+  @media (max-width: 540px) {
+    .topbar { padding-bottom: 13px; }
+    .brand { font-size: 10px; }
+    .brand svg { width: 25px; }
+    .intro { display: block; }
+    .intro-copy { max-width: none; margin: 13px 0 0; }
+    .intro-copy br { display: none; }
+    .car { width: 116%; margin: 34px -8% 27px; }
+    .stage { border-radius: 10px; }
+    .stage-top, .stage-bottom { font-size: 10px; }
+    .controls { margin-top: 22px; }
+    .section-label p { font-size: 10px; }
+    .button-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .control {
+      min-height: 74px;
+      padding: 10px 13px 12px;
+      gap: 8px;
+    }
+    .control .label { font-size: 12px; }
+    .control .icon { width: 43px; height: 22px; }
+    .control.special {
+      grid-column: 1 / -1;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 16px;
+      min-height: 56px;
+    }
+    kbd { top: 12px; right: 13px; }
+    .special kbd { top: 50%; transform: translateY(-50%); }
+    .readout { grid-template-columns: 1fr 1fr; padding: 18px 0; }
+    .metric { padding: 0 18px; }
+    .metric:last-child {
+      grid-column: 1 / -1;
+      border-left: 0;
+      padding-top: 15px;
+      margin: 15px 18px 0;
+      padding-inline: 0;
+      border-top: 1px solid var(--line);
+    }
+    .metric-title { margin-bottom: 8px; }
+    .metric-value { font-size: 25px; min-height: 27px; }
+    .verdict { min-height: auto; }
+    .footer { flex-direction: column; align-items: flex-start; gap: 15px; }
+    .links { gap: 18px; }
+  }
+
+  @media (max-width: 350px) {
+    .brand span { display: none; }
+    .section-label p { display: none; }
+    .links { gap: 12px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition: none !important;
+      animation: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="back" href="/" aria-label="back to home">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M17 10H3m6-6-6 6 6 6"/>
+      </svg>
+      back
+    </a>
+
+    <div class="brand">
+      <svg viewBox="0 0 34 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 12V7l2-3h9l2 3v5zM4 8h9M20 11q6 5 12 0"/>
+        <path d="M22 13l-1 2m5-1v2m4-3 1 2" stroke="#f2ba66"/>
+      </svg>
+      <span>parking lot club</span>
+    </div>
+
+    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="sound">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 7h4l4-4v14l-4-4H2z"/>
+        <g class="mute"><path d="m14 8 4 4m0-4-4 4"/></g>
+        <g class="waves"><path d="M13 7q3 3 0 6m3-9q6 6 0 12"/></g>
+      </svg>
+      <span id="sound-label">sound off</span>
+    </button>
+  </header>
+
+  <main>
+    <div class="intro">
+      <div>
+        <p class="eyebrow">01 / unnecessary skills</p>
+        <h1>wink trainer<span>.</span></h1>
+      </div>
+      <p class="intro-copy">two headlights. five moves.<br> absolutely no practical application.</p>
+    </div>
+
+    <section class="stage" id="stage" aria-label="pop-up headlight simulator">
+      <div class="stage-top">
+        <div class="status">
+          <span class="led"></span>
+          <span id="status">both up</span>
+        </div>
+        <span class="view-label">front view &nbsp; / &nbsp; 01</span>
+      </div>
+
+      <svg class="car" viewBox="0 0 920 380" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="car-title car-description">
+        <title id="car-title">a dark green sports car with pop-up headlights</title>
+        <desc id="car-description">both headlights are up.</desc>
+        <defs>
+          <linearGradient id="paint" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#607e5e"/>
+            <stop offset=".24" stop-color="#3d5c43"/>
+            <stop offset=".7" stop-color="#294534"/>
+            <stop offset="1" stop-color="#192f23"/>
+          </linearGradient>
+          <linearGradient id="hood" x1="0" y1="0" x2=".15" y2="1">
+            <stop stop-color="#405d45"/>
+            <stop offset=".56" stop-color="#34533b"/>
+            <stop offset="1" stop-color="#263f2f"/>
+          </linearGradient>
+          <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#233b32"/>
+            <stop offset="1" stop-color="#0d1b16"/>
+          </linearGradient>
+          <linearGradient id="bumper" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#39553f"/>
+            <stop offset="1" stop-color="#17291e"/>
+          </linearGradient>
+          <linearGradient id="lens" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#fff1b9"/>
+            <stop offset=".56" stop-color="#ffe3a0"/>
+            <stop offset="1" stop-color="#d8a052"/>
+          </linearGradient>
+          <linearGradient id="signal" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="#dba15b"/>
+            <stop offset="1" stop-color="#845026"/>
+          </linearGradient>
+          <radialGradient id="glow">
+            <stop stop-color="#ffda82" stop-opacity=".36"/>
+            <stop offset=".48" stop-color="#ffca6e" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#ffca6e" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="spill">
+            <stop stop-color="#eabb65" stop-opacity=".22"/>
+            <stop offset="1" stop-color="#eabb65" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="shadow">
+            <stop stop-color="#040b07" stop-opacity=".94"/>
+            <stop offset="1" stop-color="#040b07" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="lens-lines" width="7" height="7" patternUnits="userSpaceOnUse">
+            <path d="M1 0v7M0 1h7" stroke="#84511d" stroke-opacity=".27" stroke-width=".75"/>
+            <path d="M3 0v7" stroke="#fff9da" stroke-opacity=".65"/>
+          </pattern>
+          <pattern id="grille" width="6" height="5" patternUnits="userSpaceOnUse">
+            <path d="M0 1h6" stroke="#344538" stroke-width="1"/>
+          </pattern>
+          <clipPath id="pod-clip">
+            <path d="M-85-108H85V1H-85Z"/>
+          </clipPath>
+          <clipPath id="windshield">
+            <path d="M283 145 330 84Q338 75 358 74Q460 67 562 74Q582 75 590 84L637 145Z"/>
+          </clipPath>
+          <g id="wheel">
+            <path d="M159 235Q152 242 155 282L159 309Q161 319 175 320H225Q234 318 235 305L234 252Z" fill="#090f0c" stroke="#233129" stroke-width="2"/>
+            <path d="M168 278v29m9-24v31m10-27v28m10-28v28m10-31v29m10-33v31" stroke="#233028" stroke-width="2"/>
+          </g>
+          <g id="mirror">
+            <path d="M249 158 213 143 210 151 245 173Z" fill="#233a2a" stroke="#5c7657" stroke-width="1.4"/>
+            <path d="M177 132Q174 127 181 125L212 125Q224 126 226 135L225 145Q222 151 211 151L185 148Q175 146 177 132Z" fill="url(#paint)" stroke="#718967" stroke-width="1.5"/>
+            <path d="m178 137 46 3" stroke="#1a2c20" stroke-width="2"/>
+            <path d="M183 129h27" stroke="#9bb28b" stroke-opacity=".5"/>
+          </g>
+          <g id="marker">
+            <path d="M-51-10H51L47 10H-47Z" fill="#101b14" stroke="#587052" stroke-width="1.5"/>
+            <path d="M-45-6H2V6H-43Z" fill="url(#signal)"/>
+            <path d="M5-6H45L43 6H5Z" fill="#a5ae89"/>
+            <path d="M-41-6V6m7-12V6m7-12V6m7-12V6m7-12V6m7-12V6M12-6V6m7-12V6m7-12V6m7-12V6" stroke="#172719" stroke-opacity=".4"/>
+            <path d="M-44-3h88" stroke="#e7d8a6" stroke-opacity=".5"/>
+          </g>
+          <g id="pod-art">
+            <path d="M-64 0-60-57Q-59-61-52-62H53Q59-61 60-57L64 0Z" fill="#192c20" stroke="#93ab7f" stroke-width="1.6"/>
+            <path d="M-60-56-50-67H49L60-56Z" fill="#4e6a4c" stroke="#9bb78d" stroke-width="1.5" stroke-linejoin="round"/>
+            <path d="M-59-53H59L62-2H-62Z" fill="#152119" stroke="#344a34" stroke-width="1.5"/>
+            <rect x="-52" y="-49" width="104" height="43" rx="5" fill="#0d1510" stroke="#b4b695" stroke-width="1.3"/>
+            <rect x="-47" y="-45" width="94" height="35" rx="3" fill="url(#lens)" stroke="#ffeabc" stroke-width="1.5"/>
+            <rect x="-47" y="-45" width="94" height="35" rx="3" fill="url(#lens-lines)"/>
+            <path d="M-43-40H43M-43-28H43M-43-14H43" stroke="#fff6d2" stroke-width="1" opacity=".65"/>
+            <ellipse cy="-28" rx="23" ry="13" fill="#fff1b4" opacity=".24"/>
+            <path d="M-57-43v28m114-28v28" stroke="#4c6048" stroke-width="2"/>
+          </g>
+          <g id="lid-art">
+            <path d="M-67 0-55-30H54L67 0Z" fill="#1b3022" stroke="#142519" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M-64-2-53-28H53L64-2Z" fill="url(#paint)" stroke="#79936b" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M-52-25H52" stroke="#a3b68c" stroke-opacity=".4"/>
+            <path d="M-62-4H62" stroke="#708a63" stroke-width="1.5"/>
+          </g>
+        </defs>
+
+        <!-- quiet garage -->
+        <g fill="none" stroke="#67846a" stroke-width="1" opacity=".13">
+          <path d="M0 263H920M0 278H920M0 298H920M0 326H920M0 361H920"/>
+          <path d="M460 263V380M397 263 350 380M331 263 232 380M265 263 107 380M199 263-20 380M133 263-90 356M67 263-80 310M523 263 570 380M589 263 688 380M655 263 813 380M721 263 940 380M787 263 1010 356M853 263 1000 310"/>
+        </g>
+        <g fill="none" stroke="#83a183" opacity=".17">
+          <path d="M0 262H920M0 259H920"/>
+          <path d="M111 70v166m698-166v166" stroke-dasharray="3 8"/>
+          <path d="M94 144h34m664 0h34M104 137v14m712-14v14"/>
+        </g>
+        <ellipse cx="460" cy="312" rx="386" ry="48" fill="url(#shadow)"/>
+        <ellipse cx="460" cy="310" rx="327" ry="23" fill="#07100a" opacity=".65"/>
+        <ellipse id="spill-left" class="light-spill up" cx="266" cy="349" rx="155" ry="49" fill="url(#spill)"/>
+        <ellipse id="spill-right" class="light-spill up" cx="654" cy="349" rx="155" ry="49" fill="url(#spill)"/>
+
+        <!-- running gear -->
+        <use href="#wheel"/>
+        <use href="#wheel" transform="translate(920 0) scale(-1 1)"/>
+        <path d="M182 258H738L713 303H207Z" fill="#0b130e"/>
+
+        <!-- cabin -->
+        <path d="M220 173 310 81Q320 66 346 64Q460 54 574 64Q600 66 610 81L700 173Z" fill="url(#paint)" stroke="#82a078" stroke-width="2"/>
+        <path d="M236 161 317 85 280 150ZM684 161 603 85 640 150Z" fill="#0c1913" stroke="#5d7758" stroke-width="1.5"/>
+        <path d="M272 151 323 81Q331 71 354 69Q460 61 566 69Q589 71 597 81L648 151Z" fill="#101a14" stroke="#29422f" stroke-width="2"/>
+        <path d="M283 145 330 84Q338 75 358 74Q460 67 562 74Q582 75 590 84L637 145Z" fill="url(#glass)" stroke="#58715b" stroke-width="1.5"/>
+
+        <g clip-path="url(#windshield)">
+          <path d="M265 86 421 64H503L339 151H275ZM548 71 618 77 502 151H454Z" fill="#678775" opacity=".08"/>
+          <path d="M350 80 292 142M365 78 308 142M584 85 637 143" stroke="#90aa90" opacity=".12" stroke-width="2"/>
+          <path d="M320 148 323 119Q326 109 339 108H372Q387 109 389 123L392 148ZM528 148 531 119Q534 109 548 108H581Q595 109 597 123L600 148Z" fill="#101b15" stroke="#2b3e30" stroke-width="2"/>
+          <path d="M330 123H382M538 123H590" stroke="#3b4f3c" stroke-width="1.5"/>
+          <path d="M454 75h12v12h-12z" fill="#0c1710"/>
+          <rect x="432" y="84" width="56" height="10" rx="3" fill="#0d1711" stroke="#354b38"/>
+          <path d="M514 148a30 30 0 0 1 60 0" stroke="#283b2d" stroke-width="5" fill="none"/>
+          <path d="M278 140Q460 128 642 140V151H278Z" fill="#0b1510"/>
+        </g>
+
+        <path d="M330 79Q460 62 590 79" fill="none" stroke="#a1b498" stroke-opacity=".37" stroke-width="1.4"/>
+        <path d="m326 143 86-7m84 7 80-8" stroke="#50654e" stroke-width="2" stroke-linecap="round"/>
+        <use href="#mirror"/>
+        <use href="#mirror" transform="translate(920 0) scale(-1 1)"/>
+
+        <!-- bodywork -->
+        <path d="M153 214Q156 192 178 181L235 155Q259 143 298 143H622Q661 143 685 155L742 181Q764 192 767 214L779 255Q783 272 768 287L733 299H187L152 287Q137 272 141 255Z" fill="url(#paint)" stroke="#829b72" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M155 214Q174 188 207 179L274 150 329 146 290 206 218 220Z" fill="#54714f" opacity=".5"/>
+        <path d="M765 214Q746 188 713 179L646 150 591 146 630 206 702 220Z" fill="#54714f" opacity=".5"/>
+        <path d="M302 147Q460 141 618 147L704 216Q460 231 216 216Z" fill="url(#hood)" stroke="#172d20" stroke-width="2"/>
+        <path d="M305 149Q460 143 615 149M219 214Q460 226 701 214" fill="none" stroke="#799369" stroke-width="1.2"/>
+        <path d="M334 151 290 212M586 151 630 212" stroke="#789366" stroke-opacity=".52" stroke-width="1.5"/>
+        <path d="M354 152 323 211M566 152 597 211" stroke="#172a1d" stroke-opacity=".75" stroke-width="1.2"/>
+        <path d="M161 205Q184 185 222 174M759 205Q736 185 698 174" stroke="#a9bd90" stroke-opacity=".57" stroke-width="2" fill="none"/>
+
+        <!-- pop-up wells -->
+        <path d="M183 214 201 181H329L341 214ZM579 214 591 181H719L737 214Z" fill="#122018" stroke="#1a2a1e" stroke-width="2"/>
+
+        <g id="left-lamp" class="lamp up" transform="translate(262 213)">
+          <ellipse class="light-glow" cy="-28" rx="132" ry="94" fill="url(#glow)"/>
+          <g clip-path="url(#pod-clip)">
+            <g class="pod"><use href="#pod-art"/></g>
+          </g>
+          <g class="lid"><use href="#lid-art"/></g>
+        </g>
+        <g id="right-lamp" class="lamp up" transform="translate(658 213)">
+          <ellipse class="light-glow" cy="-28" rx="132" ry="94" fill="url(#glow)"/>
+          <g clip-path="url(#pod-clip)">
+            <g class="pod"><use href="#pod-art"/></g>
+          </g>
+          <g class="lid"><use href="#lid-art"/></g>
+        </g>
+
+        <!-- nose and trim -->
+        <path d="M149 218Q460 229 771 218L779 255Q782 275 765 286L721 299H199L155 286Q138 275 141 255Z" fill="url(#bumper)" stroke="#627e5b" stroke-width="1.7"/>
+        <path d="M149 219Q460 231 771 219" fill="none" stroke="#92a97b" stroke-width="2"/>
+        <path d="M145 244Q460 255 775 244L777 258Q460 271 143 258Z" fill="#101b14" stroke="#17291d" stroke-width="1.5"/>
+        <path d="M146 247Q460 258 774 247" fill="none" stroke="#41543b" stroke-width="1.2"/>
+
+        <use href="#marker" transform="translate(258 235)"/>
+        <use href="#marker" transform="translate(662 235) scale(-1 1)"/>
+
+        <path d="M448 230 460 227 472 230 460 240Z" fill="#15271a" stroke="#b7c599" stroke-width="1.4"/>
+        <path d="m454 232 6 4 6-4" fill="none" stroke="#b7c599" stroke-width="1.2"/>
+
+        <path d="M185 266 309 269 294 286 197 282ZM735 266 611 269 626 286 723 282Z" fill="#0a140e" stroke="#526c4e" stroke-width="1.6"/>
+        <path d="M191 269 303 272 292 282 200 279ZM729 269 617 272 628 282 720 279Z" fill="url(#grille)"/>
+        <path d="M321 267Q460 271 599 267L581 291H339Z" fill="#09120d" stroke="#51684a" stroke-width="1.5"/>
+        <path d="M326 270Q460 274 594 270L579 287H341Z" fill="url(#grille)"/>
+        <path d="M152 279Q213 298 460 297Q707 298 768 279L752 297Q675 310 460 310Q245 310 168 297Z" fill="#101c14" stroke="#3d553a" stroke-width="1.8"/>
+        <path d="M176 296Q460 315 744 296" fill="none" stroke="#78916a" stroke-opacity=".6"/>
+
+        <g transform="translate(460 275)">
+          <rect x="-56" y="-19" width="112" height="37" rx="4" fill="#101b14" stroke="#859976" stroke-width="1.5"/>
+          <rect x="-51" y="-15" width="102" height="29" rx="2" fill="#223526" stroke="#4b6145" stroke-width="1"/>
+          <circle cx="-45" cy="0" r="1.8" fill="#8da17c"/>
+          <circle cx="45" cy="0" r="1.8" fill="#8da17c"/>
+          <text y="6" text-anchor="middle" font-family="monospace" font-size="19" font-weight="bold" letter-spacing="4" fill="#d6d9aa">wink</text>
+        </g>
+      </svg>
+
+      <div class="stage-bottom" aria-hidden="true">
+        <span class="lamp-indicator on" id="left-indicator"><i></i> left</span>
+        <span class="lamp-indicator on" id="right-indicator">right <i></i></span>
+      </div>
+    </section>
+
+    <section class="controls" aria-labelledby="controls-heading">
+      <div class="section-label">
+        <h2 id="controls-heading">headlight controls</h2>
+        <p>click or use the arrow keys</p>
+      </div>
+
+      <div class="button-grid">
+        <button class="control" type="button" data-action="up" aria-keyshortcuts="ArrowUp" aria-label="both up, up arrow">
+          <svg class="icon" viewBox="0 0 50 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 19V8l3-4h13l3 4v11zM29 19V8l3-4h13l3 4v11z"/>
+            <path d="M2 8h19M29 8h19"/>
+            <path class="lit" d="M6 12h11v4H6zM33 12h11v4H33z" fill="currentColor" stroke="none"/>
+          </svg>
+          <kbd aria-hidden="true">↑</kbd>
+          <span class="label">both up</span>
+        </button>
+
+        <button class="control" type="button" data-action="down" aria-keyshortcuts="ArrowDown" aria-label="both down, down arrow">
+          <svg class="icon" viewBox="0 0 50 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 19l3-7h13l3 7zM29 19l3-7h13l3 7z"/>
+            <path d="M5 16h13m14 0h13" opacity=".45"/>
+          </svg>
+          <kbd aria-hidden="true">↓</kbd>
+          <span class="label">both down</span>
+        </button>
+
+        <button class="control" type="button" data-action="left" aria-keyshortcuts="ArrowLeft" aria-label="left wink, left arrow">
+          <svg class="icon" viewBox="0 0 50 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 19l3-7h13l3 7zM29 19V8l3-4h13l3 4v11zM29 8h19"/>
+            <path class="lit" d="M33 12h11v4H33z" fill="currentColor" stroke="none"/>
+            <path class="lit" d="m8 5 3.5 3L15 5"/>
+          </svg>
+          <kbd aria-hidden="true">←</kbd>
+          <span class="label">left wink</span>
+        </button>
+
+        <button class="control" type="button" data-action="right" aria-keyshortcuts="ArrowRight" aria-label="right wink, right arrow">
+          <svg class="icon" viewBox="0 0 50 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+            <path d="M2 19V8l3-4h13l3 4v11zM2 8h19M29 19l3-7h13l3 7z"/>
+            <path class="lit" d="M6 12h11v4H6z" fill="currentColor" stroke="none"/>
+            <path class="lit" d="m35 5 3.5 3L42 5"/>
+          </svg>
+          <kbd aria-hidden="true">→</kbd>
+          <span class="label">right wink</span>
+        </button>
+
+        <button class="control special" type="button" data-action="double" aria-keyshortcuts="Space" aria-label="double wink sequence, space">
+          <svg class="icon" viewBox="0 0 50 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path class="lit" d="M2 17q9 8 18 0M30 17q9 8 18 0M7 6l4 4 4-4m20 0 4 4 4-4"/>
+            <path d="M25 4v5" opacity=".6"/>
+          </svg>
+          <kbd aria-hidden="true">space</kbd>
+          <span class="label">double wink</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="readout" aria-label="last move results">
+      <div class="metric">
+        <div class="metric-title">last move</div>
+        <div class="metric-value">
+          <span id="timing">—</span><small>ms</small>
+        </div>
+      </div>
+      <div class="metric score">
+        <div class="metric-title">
+          <span>cleanliness</span>
+          <span class="score-mark">fictional</span>
+        </div>
+        <div class="metric-value">
+          <span id="score">—</span><small>/ 100</small>
+        </div>
+      </div>
+      <div class="metric">
+        <div class="metric-title">instructor's notes</div>
+        <div class="verdict" id="verdict">go on. make it weird.</div>
+      </div>
+    </section>
+
+    <p class="fine-print">timing is real. the scoring system is entirely made up.</p>
+
+    <div class="sr-only" id="announcer" role="status" aria-live="polite" aria-atomic="true">
+      both headlights are up. ready.
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>more things to fiddle with</span>
+    <nav class="links" aria-label="more things to fiddle with">
+      <a href="afterglow.html">afterglow</a>
+      <a href="headlights.html">headlights</a>
+      <a href="flipclock.html">flipclock</a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  const status = $('status');
+  const announcer = $('announcer');
+  const timing = $('timing');
+  const score = $('score');
+  const verdict = $('verdict');
+  const soundButton = $('sound');
+  const controls = Array.from(document.querySelectorAll('[data-action]'));
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  const lamps = {
+    left: {
+      element: $('left-lamp'),
+      spill: $('spill-left'),
+      indicator: $('left-indicator')
+    },
+    right: {
+      element: $('right-lamp'),
+      spill: $('spill-right'),
+      indicator: $('right-indicator')
+    }
+  };
+
+  const names = {
+    up: 'both up',
+    down: 'both down',
+    left: 'left wink',
+    right: 'right wink',
+    double: 'double wink'
+  };
+
+  let leftUp = true;
+  let rightUp = true;
+  let active = null;
+  let soundEnabled = false;
+  let audio = null;
+  let moveNumber = 0;
+
+  function getAudio() {
+    if (!soundEnabled) return null;
+    try {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return null;
+      if (!audio) audio = new Context();
+      if (audio.state === 'suspended') audio.resume().catch(() => {});
+      return audio;
+    } catch {
+      return null;
+    }
+  }
+
+  function clickSound(up = true) {
+    const ctx = getAudio();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    const oscillator = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const filter = ctx.createBiquadFilter();
+
+    oscillator.type = 'triangle';
+    oscillator.frequency.setValueAtTime(up ? 610 : 420, now);
+    oscillator.frequency.exponentialRampToValueAtTime(up ? 185 : 120, now + .045);
+
+    filter.type = 'lowpass';
+    filter.frequency.value = 1300;
+
+    gain.gain.setValueAtTime(.0001, now);
+    gain.gain.exponentialRampToValueAtTime(.075, now + .002);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .065);
+
+    oscillator.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    oscillator.start(now);
+    oscillator.stop(now + .075);
+
+    const length = Math.max(1, Math.floor(ctx.sampleRate * .025));
+    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+    }
+
+    const noise = ctx.createBufferSource();
+    const noiseGain = ctx.createGain();
+    const noiseFilter = ctx.createBiquadFilter();
+    noise.buffer = buffer;
+    noiseFilter.type = 'bandpass';
+    noiseFilter.frequency.value = up ? 1900 : 1200;
+    noiseGain.gain.value = .095;
+    noise.connect(noiseFilter);
+    noiseFilter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  soundButton.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+
+    if (soundEnabled && !getAudio()) {
+      soundEnabled = false;
+      $('sound-label').textContent = 'sound unavailable';
+      announcer.textContent = 'sound is unavailable in this browser.';
+      return;
+    }
+
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+    $('sound-label').textContent = soundEnabled ? 'sound on' : 'sound off';
+    if (soundEnabled) clickSound();
+  });
+
+  function describeState() {
+    if (leftUp && rightUp) return 'both up';
+    if (!leftUp && !rightUp) return 'both down';
+    return leftUp ? 'right closed' : 'left closed';
+  }
+
+  function setLamps(left, right) {
+    const changed = leftUp !== left || rightUp !== right;
+    const rising = (!leftUp && left) || (!rightUp && right);
+
+    leftUp = left;
+    rightUp = right;
+
+    for (const [side, isUp] of [['left', left], ['right', right]]) {
+      const lamp = lamps[side];
+      lamp.element.classList.toggle('up', isUp);
+      lamp.spill.classList.toggle('up', isUp);
+      lamp.indicator.classList.toggle('on', isUp);
+    }
+
+    $('car-description').textContent =
+      `left headlight ${left ? 'up' : 'down'}, right headlight ${right ? 'up' : 'down'}.`;
+
+    if (changed) clickSound(rising);
+    return changed;
+  }
+
+  function wait(ms, signal) {
+    if (signal.aborted) return Promise.resolve(false);
+    if (ms === 0) return Promise.resolve(true);
+
+    return new Promise(resolve => {
+      const timer = setTimeout(() => {
+        signal.removeEventListener('abort', cancel);
+        resolve(true);
+      }, ms);
+
+      function cancel() {
+        clearTimeout(timer);
+        resolve(false);
+      }
+
+      signal.addEventListener('abort', cancel, { once: true });
+    });
+  }
+
+  function setActiveButton(action) {
+    controls.forEach(button => {
+      button.classList.toggle('active', button.dataset.action === action);
+    });
+  }
+
+  function fictionalScore(elapsed, expected, interrupted) {
+    const drift = Math.abs(elapsed - expected);
+    const imaginaryPrecision = Math.floor(Math.random() * 11);
+    const penalty = Math.min(18, Math.floor(drift / 14));
+    return Math.max(53, 100 - imaginaryPrecision - penalty - (interrupted ? 13 : 0));
+  }
+
+  function notesFor(points, action) {
+    if (points === 100) return 'suspiciously professional.';
+    if (points >= 97) return action === 'double'
+      ? 'save some charm for the rest of us.'
+      : 'effortless. almost alarming.';
+    if (points >= 94) return 'very clean. deeply unnecessary.';
+    if (points >= 90) return 'the parking lot is impressed.';
+    if (points >= 85) return 'a little eager. still counts.';
+    if (points >= 78) return 'more confidence. less panic.';
+    return 'the other car looked away.';
+  }
+
+  async function perform(action) {
+    if (!Object.prototype.hasOwnProperty.call(names, action)) return;
+
+    const interrupted = active !== null;
+    if (active) active.abort();
+
+    const controller = new AbortController();
+    const signal = controller.signal;
+    active = controller;
+    moveNumber++;
+
+    const isWink = action === 'left' || action === 'right' || action === 'double';
+    const travel = reducedMotion.matches ? 0 : 230;
+    const hold = reducedMotion.matches ? 270 : 125;
+    const pause = reducedMotion.matches ? 190 : 135;
+    const start = performance.now();
+    let expected = 0;
+
+    setActiveButton(action);
+    stage.classList.add('busy');
+    status.textContent = names[action];
+    timing.textContent = '…';
+    score.textContent = '—';
+    verdict.textContent = isWink ? 'observing very closely.' : 'adjusting the machinery.';
+
+    async function step(left, right, duration) {
+      if (signal.aborted) return false;
+      setLamps(left, right);
+      expected += duration;
+      return wait(duration, signal);
+    }
+
+    if (!isWink) {
+      const up = action === 'up';
+      const alreadyThere = leftUp === up && rightUp === up;
+      if (!await step(up, up, alreadyThere ? 0 : travel)) return;
+
+      if (signal.aborted) return;
+      const elapsed = Math.round(performance.now() - start);
+      timing.textContent = String(elapsed);
+      score.textContent = '—';
+
+      if (alreadyThere) {
+        verdict.textContent = up ? 'already awake.' : 'already asleep.';
+      } else {
+        verdict.textContent = up ? 'eyes on the road. theoretically.' : 'nothing to see here.';
+      }
+
+      announcer.textContent =
+        `move ${moveNumber}. ${describeState()}. ${elapsed} milliseconds. ${verdict.textContent}`;
+    } else {
+      if (!leftUp || !rightUp) {
+        if (!await step(true, true, travel + (reducedMotion.matches ? 130 : 75))) return;
+      }
+
+      const sequence = action === 'double' ? ['left', 'right'] : [action];
+
+      for (let i = 0; i < sequence.length; i++) {
+        const side = sequence[i];
+        if (signal.aborted) return;
+
+        status.textContent = action === 'double'
+          ? `double wink · ${i + 1}/2`
+          : names[action];
+
+        if (!await step(side !== 'left', side !== 'right', travel + hold)) return;
+        if (!await step(true, true, travel)) return;
+
+        if (i < sequence.length - 1) {
+          expected += pause;
+          if (!await wait(pause, signal)) return;
+        }
+      }
+
+      if (signal.aborted) return;
+
+      const elapsed = Math.round(performance.now() - start);
+      const points = fictionalScore(elapsed, expected, interrupted);
+
+      timing.textContent = String(elapsed);
+      score.textContent = String(points);
+      verdict.textContent = notesFor(points, action);
+
+      announcer.textContent =
+        `move ${moveNumber}. ${names[action]} complete. both headlights up. ` +
+        `${elapsed} milliseconds. fictional cleanliness score ${points} out of 100. ` +
+        verdict.textContent;
+    }
+
+    if (active === controller) {
+      active = null;
+      stage.classList.remove('busy');
+      status.textContent = describeState();
+      setActiveButton(null);
+    }
+  }
+
+  controls.forEach(button => {
+    button.addEventListener('click', () => {
+      perform(button.dataset.action);
+    });
+  });
+
+  const shortcuts = {
+    ArrowUp: 'up',
+    ArrowDown: 'down',
+    ArrowLeft: 'left',
+    ArrowRight: 'right',
+    ' ': 'double'
+  };
+
+  document.addEventListener('keydown', event => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || event.target.matches('input, textarea, select'))) return;
+
+    const action = shortcuts[event.key];
+    if (!action) return;
+
+    // Preserve native space activation when a button has keyboard focus.
+    if (event.key === ' ' && event.target instanceof HTMLElement &&
+        event.target.closest('button, a')) return;
+
+    event.preventDefault();
+    if (event.repeat) return;
+    perform(action);
+  });
+})();
+</script>
+</body>
+</html>
