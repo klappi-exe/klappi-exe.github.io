@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b16">
+  <meta name="color-scheme" content="dark">
+  <title>reluctant flip clock</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --background: #101b16;
+      --ink: #edbc72;
+      --muted: #a29e80;
+      --quiet: #829181;
+      --line: #304037;
+      --focus: #ffd99a;
+      --digit-width: min(19.5vw, 174px, 25vh);
+      --digit-height: calc(var(--digit-width) * 1.46);
+      --digit-size: calc(var(--digit-width) * 1.39);
+      --gap: calc(var(--digit-width) * .065);
+      --radius: calc(var(--digit-width) * .075);
+      --seam: clamp(2px, .35vw, 4px);
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--background);
+    }
+
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 50% 42%, #1a2b21 0%, transparent 68%),
+        var(--background);
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a,
+    button {
+      color: inherit;
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    a:hover {
+      color: var(--focus);
+      text-decoration: underline;
+      text-underline-offset: 5px;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 5px;
+      border-radius: 3px;
+    }
+
+    .page-edge {
+      width: min(100% - 48px, 1160px);
+      margin-inline: auto;
+    }
+
+    header,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    header {
+      padding-block: 26px;
+    }
+
+    .back {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      color: var(--muted);
+    }
+
+    .back-arrow {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .sound {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: #17251d;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .sound:hover {
+      border-color: #64715b;
+      color: var(--ink);
+    }
+
+    .sound[aria-pressed="true"] {
+      border-color: #745d39;
+      color: var(--ink);
+    }
+
+    .sound:disabled {
+      cursor: not-allowed;
+      opacity: .65;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 23px;
+      height: 13px;
+      border: 1px solid #536253;
+      border-radius: 10px;
+      background: #0d1712;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #829181;
+      transition: transform 150ms ease, background 150ms ease;
+    }
+
+    .sound[aria-pressed="true"] .switch::after {
+      transform: translateX(10px);
+      background: var(--ink);
+      box-shadow: 0 0 8px #efb35b55;
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      padding: 48px 12px 76px;
+    }
+
+    .instrument {
+      width: max-content;
+      max-width: 100%;
+    }
+
+    .instrument-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 19px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(13px, 1.8vw, 17px);
+      font-weight: 400;
+      letter-spacing: -.035em;
+    }
+
+    .format {
+      color: var(--quiet);
+      font-size: clamp(10px, 1.3vw, 12px);
+      white-space: nowrap;
+    }
+
+    .housing {
+      position: relative;
+      padding: calc(var(--digit-width) * .105);
+      border: 1px solid #39483b;
+      border-radius: calc(var(--radius) * 1.7);
+      background: linear-gradient(165deg, #233429, #16231b 55%, #1b2a20);
+      box-shadow:
+        inset 0 1px 0 #52634c55,
+        inset 0 -3px 0 #0c140f,
+        0 5px 0 #0b130f,
+        0 18px 38px #050c0870,
+        0 36px 80px #050c0830;
+    }
+
+    .display {
+      display: flex;
+      align-items: center;
+      gap: var(--gap);
+      padding: calc(var(--digit-width) * .045);
+      border-radius: calc(var(--radius) * 1.2);
+      background: #090f0b;
+      box-shadow:
+        0 1px 0 #43513f,
+        inset 0 3px 8px #0009;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .digit {
+      position: relative;
+      flex: 0 0 var(--digit-width);
+      width: var(--digit-width);
+      height: var(--digit-height);
+      border-radius: var(--radius);
+      background: #0b110d;
+      perspective: calc(var(--digit-width) * 5);
+      isolation: isolate;
+      font-family: "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+      font-size: var(--digit-size);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1;
+    }
+
+    .half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .half.top {
+      top: 0;
+      transform-origin: center bottom;
+      border-radius: var(--radius) var(--radius) 0 0;
+      background: linear-gradient(175deg, #304035, #243129 90%);
+      box-shadow:
+        inset 0 1px 0 #53615388,
+        inset 1px 0 0 #40504477,
+        inset -1px 0 0 #0a120d66;
+      color: #edb563;
+    }
+
+    .half.bottom {
+      bottom: 0;
+      transform-origin: center top;
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: linear-gradient(175deg, #2c3b30, #233128);
+      box-shadow:
+        inset 0 -2px 0 #172219,
+        inset 1px 0 0 #40504455,
+        inset -1px 0 0 #0a120d66;
+      color: #f4c17a;
+    }
+
+    .numeral {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: var(--digit-height);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scaleX(.86) translateY(-.012em);
+      text-shadow:
+        0 1px 0 #ffda8d30,
+        0 0 20px #d7a34d0b;
+    }
+
+    .top .numeral {
+      top: 0;
+    }
+
+    .bottom .numeral {
+      bottom: 0;
+    }
+
+    .flap {
+      z-index: 3;
+      will-change: transform, filter;
+    }
+
+    .seam {
+      position: absolute;
+      z-index: 5;
+      top: 50%;
+      left: 0;
+      width: 100%;
+      height: var(--seam);
+      transform: translateY(-50%);
+      pointer-events: none;
+      background: #0b130e;
+      box-shadow:
+        0 -1px 0 #0005,
+        0 1px 0 #48584988;
+    }
+
+    .seam::before,
+    .seam::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 4%;
+      height: calc(var(--digit-width) * .09);
+      transform: translateY(-50%);
+      border-radius: 1px;
+      background: linear-gradient(#53604d, #263027 42%, #141c15 55%, #354336);
+      box-shadow: 0 1px 2px #0009;
+    }
+
+    .seam::before {
+      left: 0;
+    }
+
+    .seam::after {
+      right: 0;
+    }
+
+    .colon {
+      flex: 0 0 calc(var(--digit-width) * .26);
+      height: var(--digit-height);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: calc(var(--digit-width) * .31);
+    }
+
+    .colon::before,
+    .colon::after {
+      content: "";
+      width: calc(var(--digit-width) * .088);
+      aspect-ratio: 1;
+      border-radius: 25%;
+      background: #dca85e;
+      box-shadow:
+        inset 0 1px 0 #ffdc9a66,
+        0 0 10px #e2a75014;
+    }
+
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 22px;
+      margin: 25px 3px 0;
+      font-size: clamp(10px, 1.4vw, 12px);
+      color: var(--quiet);
+    }
+
+    .mechanism {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .indicator {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #71876a;
+      box-shadow: 0 0 0 3px #71876a0d;
+    }
+
+    .mechanism.considering {
+      color: var(--ink);
+    }
+
+    .considering .indicator {
+      background: var(--ink);
+      box-shadow: 0 0 8px #e8ae5270;
+    }
+
+    .model {
+      color: #778775;
+      white-space: nowrap;
+    }
+
+    footer {
+      padding-block: 20px 28px;
+      border-top: 1px solid var(--line);
+      color: var(--quiet);
+      font-size: 12px;
+    }
+
+    footer nav {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+    }
+
+    footer a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      color: var(--muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    noscript {
+      display: block;
+      margin-top: 20px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 520px) {
+      .page-edge {
+        width: calc(100% - 36px);
+      }
+
+      header {
+        padding-block: 16px;
+      }
+
+      main {
+        padding-block: 36px 60px;
+      }
+
+      .instrument-heading {
+        margin-bottom: 15px;
+      }
+
+      .status-row {
+        margin-top: 21px;
+      }
+
+      footer {
+        padding-block: 13px 20px;
+      }
+
+      footer nav {
+        gap: 4px 17px;
+      }
+
+      .footer-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 340px) {
+      :root {
+        --digit-width: 18.8vw;
+      }
+
+      .model {
+        display: none;
+      }
+
+      .format {
+        font-size: 9px;
+      }
+    }
+
+    @media (max-height: 510px) and (orientation: landscape) {
+      :root {
+        --digit-width: min(17vw, 24vh);
+      }
+
+      header,
+      footer {
+        padding-block: 6px;
+      }
+
+      main {
+        padding-block: 12px 20px;
+      }
+
+      .instrument-heading {
+        margin-bottom: 10px;
+      }
+
+      .status-row {
+        margin-top: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (forced-colors: active) {
+      .half {
+        border: 1px solid CanvasText;
+      }
+
+      .seam,
+      .colon::before,
+      .colon::after,
+      .indicator {
+        background: CanvasText;
+      }
+
+      .sound {
+        border-color: ButtonText;
+      }
+
+      .switch {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="page-edge">
+    <a class="back" href="/" aria-label="back to home">
+      <span class="back-arrow" aria-hidden="true">←</span>
+      <span>back</span>
+    </a>
+
+    <button
+      class="sound"
+      id="sound"
+      type="button"
+      aria-pressed="false"
+      aria-label="clock sound"
+    >
+      <span class="switch" aria-hidden="true"></span>
+      <span id="sound-label">sound off</span>
+    </button>
+  </header>
+
+  <main>
+    <section class="instrument" aria-labelledby="clock-heading">
+      <div class="instrument-heading">
+        <h1 id="clock-heading">reluctant flip clock</h1>
+        <span class="format">local time · 24h</span>
+      </div>
+
+      <div class="housing">
+        <time id="accessible-time" class="sr-only" aria-live="off">
+          local time
+        </time>
+
+        <div class="display" id="display" aria-hidden="true">
+          <div class="digit"></div>
+          <div class="digit"></div>
+          <div class="colon"></div>
+          <div class="digit"></div>
+          <div class="digit"></div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="mechanism" id="mechanism">
+          <span class="indicator" aria-hidden="true"></span>
+          <span
+            id="mechanism-status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >mechanism: cooperating.</span>
+        </div>
+        <span class="model" aria-hidden="true">no. 01</span>
+      </div>
+
+      <noscript>
+        the mechanism requires javascript. naturally.
+      </noscript>
+    </section>
+  </main>
+
+  <footer class="page-edge">
+    <span class="footer-label">other distractions</span>
+    <nav aria-label="other pages">
+      <a href="stamp.html">stamp</a>
+      <a href="capybara.html">capybara</a>
+      <a href="afterglow.html">afterglow</a>
+    </nav>
+  </footer>
+
+  <span
+    class="sr-only"
+    id="sound-status"
+    role="status"
+    aria-live="polite"
+    aria-atomic="true"
+  ></span>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const digits = Array.from(document.querySelectorAll(".digit"));
+      const accessibleTime = document.getElementById("accessible-time");
+      const mechanism = document.getElementById("mechanism");
+      const mechanismStatus = document.getElementById("mechanism-status");
+      const soundButton = document.getElementById("sound");
+      const soundLabel = document.getElementById("sound-label");
+      const soundStatus = document.getElementById("sound-status");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+      const HALF_FLIP_MS = 145;
+      const HESITATION_CHANCE = 0.32;
+
+      let shown = "";
+      let target = "";
+      let observedMinute = null;
+      let hesitationTimer = null;
+      let settlementTimer = null;
+      let pollTimer = null;
+      let generation = 0;
+      let busy = false;
+      let considering = false;
+
+      const activeAnimations = new Set();
+
+      // Each card has two stationary halves. Temporary leaves turn over them.
+      function makeHalf(position, value, flap = false) {
+        const half = document.createElement("div");
+        half.className = "half " + position + (flap ? " flap" : "");
+
+        const numeral = document.createElement("span");
+        numeral.className = "numeral";
+        numeral.textContent = value;
+
+        half.appendChild(numeral);
+        return half;
+      }
+
+      const cards = digits.map((element) => {
+        const top = makeHalf("top", "–");
+        const bottom = makeHalf("bottom", "–");
+        const seam = document.createElement("div");
+
+        seam.className = "seam";
+        element.append(top, bottom, seam);
+
+        return {
+          element,
+          top: top.firstElementChild,
+          bottom: bottom.firstElementChild
+        };
+      });
+
+      function readTime() {
+        const now = new Date();
+        const hours = String(now.getHours()).padStart(2, "0");
+        const minutes = String(now.getMinutes()).padStart(2, "0");
+
+        return {
+          digits: hours + minutes,
+          text: hours + ":" + minutes,
+          minute: Math.floor(now.getTime() / 60000),
+          intoMinute: now.getSeconds() * 1000 + now.getMilliseconds()
+        };
+      }
+
+      function updateAccessibleTime(time) {
+        // Available on demand, without announcing every minute.
+        if (accessibleTime.dateTime !== time.text) {
+          accessibleTime.dateTime = time.text;
+          accessibleTime.textContent = "local time: " + time.text;
+        }
+      }
+
+      function setConsidering(value) {
+        if (considering === value) return;
+
+        considering = value;
+        mechanism.classList.toggle("considering", value);
+        mechanismStatus.textContent = value
+          ? "mechanism: considering it."
+          : "mechanism: cooperating.";
+      }
+
+      function paint(value) {
+        cards.forEach((card, index) => {
+          card.top.textContent = value[index];
+          card.bottom.textContent = value[index];
+        });
+
+        shown = value;
+      }
+
+      function clearMovement() {
+        generation++;
+
+        clearTimeout(hesitationTimer);
+        clearTimeout(settlementTimer);
+
+        hesitationTimer = null;
+        settlementTimer = null;
+
+        for (const animation of activeAnimations) {
+          animation.cancel();
+        }
+
+        activeAnimations.clear();
+
+        for (const card of cards) {
+          card.element.querySelectorAll(".flap").forEach((flap) => {
+            flap.remove();
+          });
+        }
+
+        busy = false;
+        setConsidering(false);
+      }
+
+      function synchronize(time = readTime()) {
+        clearMovement();
+        observedMinute = time.minute;
+        target = time.digits;
+        updateAccessibleTime(time);
+        paint(time.digits);
+      }
+
+      function animateCard(card, oldValue, newValue) {
+        const oldTop = makeHalf("top", oldValue, true);
+        const newBottom = makeHalf("bottom", newValue, true);
+
+        card.top.textContent = newValue;
+        card.bottom.textContent = oldValue;
+
+        oldTop.style.zIndex = "4";
+        newBottom.style.zIndex = "3";
+        newBottom.style.transform = "rotateX(90deg)";
+
+        card.element.append(oldTop, newBottom);
+
+        const falling = oldTop.animate(
+          [
+            { transform: "rotateX(0deg)", filter: "brightness(1)" },
+            { transform: "rotateX(-90deg)", filter: "brightness(.42)" }
+          ],
+          {
+            duration: HALF_FLIP_MS,
+            easing: "cubic-bezier(.48,.04,.86,.48)",
+            fill: "forwards"
+          }
+        );
+
+        const landing = newBottom.animate(
+          [
+            {
+              transform: "rotateX(90deg)",
+              filter: "brightness(.52)",
+              offset: 0
+            },
+            {
+              transform: "rotateX(-3deg)",
+              filter: "brightness(1.04)",
+              offset: .84
+            },
+            {
+              transform: "rotateX(0deg)",
+              filter: "brightness(1)",
+              offset: 1
+            }
+          ],
+          {
+            delay: HALF_FLIP_MS - 1,
+            duration: HALF_FLIP_MS,
+            easing: "cubic-bezier(.14,.62,.44,1)",
+            fill: "both"
+          }
+        );
+
+        activeAnimations.add(falling);
+        activeAnimations.add(landing);
+      }
+
+      function beginFlip(token) {
+        if (token !== generation) return;
+
+        const actual = readTime();
+
+        // Time may have changed while the mechanism was thinking.
+        if (
+          actual.digits !== target ||
+          actual.minute !== observedMinute ||
+          document.hidden
+        ) {
+          synchronize(actual);
+          return;
+        }
+
+        setConsidering(false);
+
+        if (
+          reducedMotion.matches ||
+          typeof Element.prototype.animate !== "function"
+        ) {
+          const changed = shown !== actual.digits;
+          synchronize(actual);
+          if (changed) clunk();
+          return;
+        }
+
+        try {
+          cards.forEach((card, index) => {
+            if (shown[index] !== target[index]) {
+              animateCard(card, shown[index], target[index]);
+            }
+          });
+        } catch {
+          synchronize(readTime());
+          return;
+        }
+
+        settlementTimer = setTimeout(() => {
+          if (token !== generation) return;
+
+          // Always settle on a fresh reading, never a queued minute.
+          const current = readTime();
+          const landedOnTarget =
+            current.digits === target &&
+            current.minute === observedMinute;
+
+          synchronize(current);
+
+          if (landedOnTarget && !document.hidden) {
+            clunk();
+          }
+        }, HALF_FLIP_MS * 2 + 12);
+      }
+
+      function requestFlip(time) {
+        clearMovement();
+
+        busy = true;
+        target = time.digits;
+        observedMinute = time.minute;
+
+        const token = generation;
+
+        if (reducedMotion.matches) {
+          beginFlip(token);
+          return;
+        }
+
+        if (Math.random() < HESITATION_CHANCE) {
+          const delay = 300 + Math.floor(Math.random() * 601);
+
+          setConsidering(true);
+
+          hesitationTimer = setTimeout(() => {
+            hesitationTimer = null;
+            beginFlip(token);
+          }, delay);
+        } else {
+          beginFlip(token);
+        }
+      }
+
+      function tick() {
+        if (document.hidden) return;
+
+        const time = readTime();
+        updateAccessibleTime(time);
+
+        if (busy) {
+          if (
+            time.minute !== observedMinute ||
+            time.digits !== target ||
+            time.intoMinute > 2500
+          ) {
+            synchronize(time);
+          }
+          return;
+        }
+
+        if (time.digits === shown) {
+          observedMinute = time.minute;
+          return;
+        }
+
+        const naturalMinuteChange =
+          time.minute === observedMinute + 1 &&
+          time.intoMinute < 1500;
+
+        if (naturalMinuteChange) {
+          requestFlip(time);
+        } else {
+          // Returning tabs, time-zone changes and clock corrections catch up
+          // immediately rather than replaying missed flips.
+          synchronize(time);
+        }
+      }
+
+      function schedulePoll() {
+        clearTimeout(pollTimer);
+
+        if (document.hidden) return;
+
+        const now = Date.now();
+        const untilMinute = 60000 - (now % 60000);
+
+        // Check periodically for system-clock changes and wake at the boundary.
+        const delay = Math.min(1000, untilMinute + 8);
+
+        pollTimer = setTimeout(() => {
+          tick();
+          schedulePoll();
+        }, delay);
+      }
+
+      function resyncAndSchedule() {
+        synchronize();
+        schedulePoll();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        clearTimeout(pollTimer);
+
+        if (document.hidden) {
+          synchronize();
+        } else {
+          resyncAndSchedule();
+        }
+      });
+
+      window.addEventListener("pageshow", resyncAndSchedule);
+
+      window.addEventListener("pagehide", () => {
+        clearTimeout(pollTimer);
+        clearMovement();
+      });
+
+      window.addEventListener("focus", () => {
+        if (!document.hidden) {
+          tick();
+          schedulePoll();
+        }
+      });
+
+      function motionPreferenceChanged() {
+        if (reducedMotion.matches) {
+          synchronize();
+        }
+        schedulePoll();
+      }
+
+      if (typeof reducedMotion.addEventListener === "function") {
+        reducedMotion.addEventListener("change", motionPreferenceChanged);
+      } else if (typeof reducedMotion.addListener === "function") {
+        reducedMotion.addListener(motionPreferenceChanged);
+      }
+
+      // Sound is synthesized locally, and only initialized by a user gesture.
+      const AudioEngine = window.AudioContext || window.webkitAudioContext;
+
+      let audioContext = null;
+      let masterGain = null;
+      let noiseBuffer = null;
+      let soundEnabled = false;
+      let changingSound = false;
+
+      function createAudio() {
+        audioContext = new AudioEngine();
+
+        masterGain = audioContext.createGain();
+        masterGain.gain.value = .24;
+        masterGain.connect(audioContext.destination);
+
+        const frames = Math.ceil(audioContext.sampleRate * .09);
+        noiseBuffer = audioContext.createBuffer(
+          1,
+          frames,
+          audioContext.sampleRate
+        );
+
+        const samples = noiseBuffer.getChannelData(0);
+
+        for (let i = 0; i < frames; i++) {
+          samples[i] = Math.random() * 2 - 1;
+        }
+      }
+
+      function clunk() {
+        if (
+          !soundEnabled ||
+          !audioContext ||
+          audioContext.state !== "running" ||
+          document.hidden
+        ) {
+          return;
+        }
+
+        try {
+          const ctx = audioContext;
+          const now = ctx.currentTime + .005;
+
+          // A short, damped wooden knock.
+          const body = ctx.createOscillator();
+          const bodyGain = ctx.createGain();
+
+          body.type = "sine";
+          body.frequency.setValueAtTime(155, now);
+          body.frequency.exponentialRampToValueAtTime(67, now + .065);
+
+          bodyGain.gain.setValueAtTime(.001, now);
+          bodyGain.gain.exponentialRampToValueAtTime(.58, now + .003);
+          bodyGain.gain.exponentialRampToValueAtTime(.001, now + .12);
+
+          body.connect(bodyGain);
+          bodyGain.connect(masterGain);
+
+          body.start(now);
+          body.stop(now + .13);
+
+          // Two brief mechanical contacts, the second a little softer.
+          function contact(start, frequency, level, duration) {
+            const noise = ctx.createBufferSource();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            noise.buffer = noiseBuffer;
+            filter.type = "bandpass";
+            filter.frequency.value = frequency;
+            filter.Q.value = 1.1;
+
+            gain.gain.setValueAtTime(level, start);
+            gain.gain.exponentialRampToValueAtTime(.001, start + duration);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterGain);
+
+            noise.start(start);
+            noise.stop(start + duration + .005);
+          }
+
+          contact(now, 1350, .72, .034);
+          contact(now + .036, 790, .4, .043);
+        } catch {
+          // A blocked or interrupted audio device must not affect the clock.
+        }
+      }
+
+      function updateSoundControl() {
+        soundButton.setAttribute("aria-pressed", String(soundEnabled));
+        soundLabel.textContent = soundEnabled ? "sound on" : "sound off";
+      }
+
+      if (!AudioEngine) {
+        soundButton.disabled = true;
+        soundLabel.textContent = "sound unavailable";
+        soundButton.setAttribute("aria-label", "clock sound unavailable");
+      } else {
+        soundButton.addEventListener("click", async () => {
+          if (changingSound) return;
+
+          changingSound = true;
+
+          try {
+            if (soundEnabled) {
+              soundEnabled = false;
+              updateSoundControl();
+              soundStatus.textContent = "sound off.";
+
+              if (audioContext && audioContext.state === "running") {
+                await audioContext.suspend();
+              }
+            } else {
+              if (!audioContext || audioContext.state === "closed") {
+                createAudio();
+              }
+
+              await audioContext.resume();
+
+              if (audioContext.state !== "running") {
+                throw new Error("audio unavailable");
+              }
+
+              soundEnabled = true;
+              updateSoundControl();
+              soundStatus.textContent = "sound on.";
+              clunk();
+            }
+          } catch {
+            soundEnabled = false;
+            updateSoundControl();
+            soundStatus.textContent = "sound unavailable. the clock will manage.";
+          } finally {
+            changingSound = false;
+          }
+        });
+      }
+
+      resyncAndSchedule();
+    })();
+  </script>
+</body>
+</html>
