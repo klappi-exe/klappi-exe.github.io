@@ -1,0 +1,1271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101e19">
+<meta name="description" content="a completely fictional instrument for measuring the consequences of yesterday.">
+<title>phantom hangover calibration certificate</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #101e19;
+    --panel: #152820;
+    --panel-deep: #11221b;
+    --line: #34483b;
+    --line-soft: #293e32;
+    --text: #e5e7d5;
+    --muted: #a1b3a1;
+    --amber: #efb35e;
+    --amber-light: #ffd08a;
+    --ink: #203b30;
+    --paper: #e1e2c9;
+    --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(rgba(157,185,148,.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(157,185,148,.025) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  button, input, a { -webkit-tap-highlight-color: transparent; }
+
+  button, input { font: inherit; }
+
+  button, a { touch-action: manipulation; }
+
+  a {
+    color: var(--muted);
+    text-decoration: none;
+    transition: color .18s ease;
+  }
+
+  a:hover { color: var(--amber); }
+
+  :focus-visible {
+    outline: 2px solid var(--amber-light);
+    outline-offset: 5px;
+    border-radius: 2px;
+  }
+
+  button { cursor: pointer; }
+
+  svg { display: block; }
+
+  .shell {
+    width: min(1180px, calc(100% - 80px));
+    margin: 0 auto;
+  }
+
+  .skip-link {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    padding: 12px 20px;
+    background: var(--amber);
+    color: var(--bg);
+    z-index: 10;
+    transform: translateY(-160%);
+  }
+
+  .skip-link:focus { transform: translateY(0); }
+
+  .topbar {
+    min-height: 84px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--text);
+    font-size: 13px;
+    letter-spacing: -.025em;
+  }
+
+  .brand-mark { color: var(--amber); }
+
+  .brand-divider {
+    color: #526b55;
+    margin: 0 2px;
+  }
+
+  .brand-sub { color: var(--muted); }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    padding: 8px 0;
+    white-space: nowrap;
+  }
+
+  .hero {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 59px 0 43px;
+  }
+
+  .eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--amber);
+    font-size: 11px;
+    letter-spacing: .075em;
+  }
+
+  .eyebrow::before {
+    content: "";
+    width: 23px;
+    height: 1px;
+    background: currentColor;
+  }
+
+  h1 {
+    margin: 15px 0 0;
+    font-family: var(--serif);
+    font-size: clamp(42px, 5.75vw, 78px);
+    line-height: 1.02;
+    letter-spacing: -.052em;
+    font-weight: 400;
+  }
+
+  h1 em {
+    font-weight: 400;
+    color: var(--amber);
+  }
+
+  .hero-note {
+    max-width: 245px;
+    margin: 0 0 5px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .hero-note strong {
+    display: block;
+    margin-bottom: 5px;
+    color: var(--text);
+    font-weight: 400;
+  }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .panel {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--panel);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .panel-heading {
+    min-height: 57px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 26px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .panel-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    letter-spacing: .015em;
+    font-weight: 400;
+    margin: 0;
+  }
+
+  .section-number { color: var(--amber); }
+
+  .panel-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--amber);
+    border-radius: 50%;
+    box-shadow: 0 0 9px rgba(239,179,94,.24);
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .controls-body {
+    padding: 25px 27px 26px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .field-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 5px;
+  }
+
+  .field-top label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: var(--text);
+  }
+
+  .field-top label svg {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .field-top output {
+    color: var(--amber);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  input[type="range"] {
+    --progress: 50%;
+    display: block;
+    width: 100%;
+    height: 27px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    accent-color: var(--amber);
+  }
+
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right,
+      var(--amber) 0%,
+      var(--amber) var(--progress),
+      #405547 var(--progress),
+      #405547 100%);
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: #405547;
+  }
+
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    background: var(--amber);
+    border-radius: 2px;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 15px;
+    height: 15px;
+    margin-top: -5.5px;
+    border: 2px solid var(--amber);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 3px var(--panel), inset 0 0 0 8px var(--amber);
+    transition: box-shadow .15s ease;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--amber);
+    border-radius: 50%;
+    background: var(--panel);
+    box-shadow: inset 0 0 0 3px var(--panel), inset 0 0 0 8px var(--amber);
+  }
+
+  input[type="range"]:hover::-webkit-slider-thumb {
+    box-shadow:
+      inset 0 0 0 3px var(--panel),
+      inset 0 0 0 8px var(--amber),
+      0 0 0 5px rgba(239,179,94,.13);
+  }
+
+  input[type="range"]:focus-visible {
+    outline-offset: 3px;
+  }
+
+  .range-limits {
+    display: flex;
+    justify-content: space-between;
+    color: #94a895;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+
+  .formula {
+    margin: 25px 0 22px;
+    padding: 16px;
+    border: 1px dashed #425847;
+    border-radius: 3px;
+    background: var(--panel-deep);
+  }
+
+  .formula-heading {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 11px;
+    margin-bottom: 8px;
+  }
+
+  .formula-heading span { color: var(--amber); }
+
+  .formula code {
+    display: block;
+    color: #d5d9bf;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.85;
+    overflow-wrap: anywhere;
+  }
+
+  .formula code b {
+    color: var(--amber);
+    font-weight: 400;
+  }
+
+  .formula p {
+    margin: 9px 0 0;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 18px;
+    min-height: 49px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    font-size: 13px;
+    text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, color .18s ease;
+  }
+
+  .button-primary {
+    margin-top: auto;
+    width: 100%;
+    background: var(--amber);
+    color: #19251a;
+    font-weight: 700;
+  }
+
+  .button-primary:hover { background: var(--amber-light); }
+
+  .button-primary:active { background: #dda04e; }
+
+  .button-primary.is-running svg {
+    animation: rotate .9s cubic-bezier(.25,.8,.25,1);
+  }
+
+  @keyframes rotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .preview {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .preview-body {
+    flex: 1;
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at 50% 40%, rgba(79,105,75,.15), transparent 75%),
+      #13241d;
+  }
+
+  .paper {
+    position: relative;
+    width: 100%;
+    background: var(--paper);
+    box-shadow:
+      0 1px 0 rgba(255,255,255,.12),
+      0 13px 28px rgba(0,0,0,.24);
+  }
+
+  .paper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid rgba(255,255,255,.25);
+    pointer-events: none;
+  }
+
+  #certificate {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .preview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    margin-top: 24px;
+  }
+
+  .file-details {
+    min-width: 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.65;
+  }
+
+  .file-details span {
+    display: block;
+    color: var(--text);
+    font-size: 12px;
+  }
+
+  .button-secondary {
+    border-color: #607762;
+    color: var(--text);
+    background: transparent;
+    white-space: nowrap;
+    padding: 12px 17px;
+    min-height: 44px;
+    font-size: 12px;
+  }
+
+  .button-secondary:hover {
+    border-color: var(--amber);
+    color: var(--amber);
+    background: rgba(239,179,94,.05);
+  }
+
+  .footnote {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 22px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .footnote svg {
+    margin-top: 2px;
+    flex-shrink: 0;
+    color: var(--amber);
+  }
+
+  .footer {
+    border-top: 1px solid var(--line);
+    margin-top: 46px;
+    padding: 24px 0 34px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  .footer nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+  }
+
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 0;
+  }
+
+  .footer a span { color: #78917b; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .error {
+    color: var(--amber-light);
+    font-size: 12px;
+    margin: 14px 0 0;
+  }
+
+  @media (max-width: 960px) {
+    .shell { width: min(100% - 48px, 1180px); }
+    .workspace { gap: 16px; }
+    .controls-body, .preview-body { padding: 20px; }
+    .panel-heading { padding: 0 20px; }
+    .preview-footer { flex-wrap: wrap; gap: 13px; }
+    .button-secondary { width: 100%; }
+    .hero-note { max-width: 210px; }
+  }
+
+  @media (max-width: 760px) {
+    .shell { width: min(100% - 36px, 590px); }
+    .topbar { min-height: 68px; }
+    .hero {
+      display: block;
+      padding: 40px 0 30px;
+    }
+    h1 { font-size: clamp(40px, 8.8vw, 62px); }
+    .hero-note { margin-top: 20px; max-width: 380px; }
+    .hero-note strong { display: inline; margin-right: 5px; }
+    .workspace { grid-template-columns: 1fr; gap: 20px; }
+    .controls-body { padding: 24px; }
+    .preview-body { padding: 20px; }
+    .preview-footer { flex-wrap: nowrap; }
+    .button-secondary { width: auto; }
+    .footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+      margin-top: 35px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .shell { width: calc(100% - 28px); }
+    .brand-sub, .brand-divider { display: none; }
+    .brand { gap: 8px; }
+    .controls-body { padding: 20px 17px; }
+    .preview-body { padding: 13px; }
+    .panel-heading { padding: 0 16px; }
+    .panel-meta { font-size: 10px; }
+    .preview-footer { margin-top: 18px; }
+    .file-details { font-size: 10px; }
+    .button-secondary { padding: 10px 12px; font-size: 11px; }
+    .formula { padding: 13px; }
+    .formula code { font-size: 10px; }
+    .footer nav { gap: 8px 17px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  @media print {
+    body { background: white; }
+    .topbar, .hero, .controls, .panel-heading,
+    .preview-footer, .footnote, .footer, .skip-link { display: none; }
+    .shell, .workspace, .preview, .preview-body {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: white;
+    }
+    .paper { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<a href="#main" class="skip-link">skip to calibration</a>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" width="31" height="31" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1"/>
+        <path d="M5 16h5l3-7 4 14 3-7h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 2v3M16 27v3" stroke="currentColor"/>
+      </svg>
+      <span>phantom instruments</span>
+      <span class="brand-divider" aria-hidden="true">/</span>
+      <span class="brand-sub">field apparatus</span>
+    </div>
+    <a class="back-link" href="/">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M14 8H2m0 0 5-5M2 8l5 5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      back
+    </a>
+  </header>
+
+  <main id="main">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">instrument no. 07 &nbsp; / &nbsp; fictional metrology</div>
+        <h1>phantom hangover<br><em>calibration certificate</em></h1>
+      </div>
+      <p class="hero-note">
+        <strong>yesterday, quantified.</strong>
+        four questionable inputs. one extremely official-looking piece of paper.
+      </p>
+    </div>
+
+    <div class="workspace">
+      <section class="panel controls" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <h2 id="controls-title"><span class="section-number">01</span> input conditions</h2>
+          <span class="panel-meta"><span class="status-dot"></span>manual mode</span>
+        </div>
+
+        <div class="controls-body">
+          <div class="fields">
+            <div class="field">
+              <div class="field-top">
+                <label for="sleep">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M16.8 12.1A7.5 7.5 0 0 1 7.9 3.2a7.5 7.5 0 1 0 8.9 8.9Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+                    <path d="M14 2v5m-2.5-2.5h5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+                  </svg>
+                  sleep
+                </label>
+                <output id="sleep-value" for="sleep">4 hours</output>
+              </div>
+              <input type="range" id="sleep" min="0" max="12" step="0.5" value="4" style="--progress:33.333%">
+              <div class="range-limits" aria-hidden="true"><span>0 h</span><span>12 h</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="caffeine">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M3 7h11v5a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7Zm11 1h1.5a2.5 2.5 0 1 1 0 5H14M2 18h15M6 2v2m4-2v2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  caffeine
+                </label>
+                <output id="caffeine-value" for="caffeine">3 cups</output>
+              </div>
+              <input type="range" id="caffeine" min="0" max="10" step="1" value="3" style="--progress:30%">
+              <div class="range-limits" aria-hidden="true"><span>0 cups</span><span>10 cups</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="mystery">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <path d="M7 2h6M8 2v5l-4.5 8a2 2 0 0 0 1.8 3h9.4a2 2 0 0 0 1.8-3L12 7V2M6 11h8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="9" cy="14" r=".8" fill="currentColor"/>
+                    <circle cx="12" cy="16" r=".7" fill="currentColor"/>
+                  </svg>
+                  mystery drink
+                </label>
+                <output id="mystery-value" for="mystery">2 units</output>
+              </div>
+              <input type="range" id="mystery" min="0" max="6" step="1" value="2" style="--progress:33.333%">
+              <div class="range-limits" aria-hidden="true"><span>0 units</span><span>6 units</span></div>
+            </div>
+
+            <div class="field">
+              <div class="field-top">
+                <label for="screen">
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                    <rect x="2" y="3" width="16" height="11" rx="1.5" stroke="currentColor" stroke-width="1.3"/>
+                    <path d="M10 14v3m-4 0h8M5 6h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  </svg>
+                  screen time
+                </label>
+                <output id="screen-value" for="screen">6 hours</output>
+              </div>
+              <input type="range" id="screen" min="0" max="18" step="0.5" value="6" style="--progress:33.333%">
+              <div class="range-limits" aria-hidden="true"><span>0 h</span><span>18 h</span></div>
+            </div>
+          </div>
+
+          <div class="formula">
+            <div class="formula-heading"><span>ƒ(x)</span> the accepted formula</div>
+            <code>
+              (8 − sleep) × 5 + caffeine × 3<br>
+              + mystery × 11 + screen × 2<br>
+              <b>+ 7</b> <span style="color:var(--muted)">← ambient regret</span>
+            </code>
+            <p>rounded and limited to 0–100%. the mathematics have not been peer reviewed.</p>
+          </div>
+
+          <button type="button" class="button button-primary" id="recalibrate">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M16.7 7a7.2 7.2 0 0 0-12-2.2L2.5 7m0 0V2m0 5h5M3.3 13a7.2 7.2 0 0 0 12 2.2l2.2-2.2m0 0v5m0-5h-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            recalibrate
+          </button>
+        </div>
+      </section>
+
+      <section class="panel preview" aria-labelledby="preview-title">
+        <div class="panel-heading">
+          <h2 id="preview-title"><span class="section-number">02</span> certificate preview</h2>
+          <span class="panel-meta"><span class="status-dot"></span><span id="status">calibrated</span></span>
+        </div>
+
+        <div class="preview-body">
+          <div class="paper">
+            <svg id="certificate" xmlns="http://www.w3.org/2000/svg" width="760" height="790" viewBox="0 0 760 790" role="img" aria-labelledby="cert-title cert-desc">
+              <title id="cert-title">phantom hangover calibration certificate</title>
+              <desc id="cert-desc">fictional hangover reading: 70 percent. recalibrated. not a medical assessment.</desc>
+
+              <defs>
+                <pattern id="paper-grain" width="47" height="41" patternUnits="userSpaceOnUse">
+                  <path d="M3 6h1m12 4h1m21 17h1M8 32h1m18 5h1M27 18h1M44 3h1" stroke="#314b36" stroke-opacity=".075" stroke-width="1"/>
+                  <path d="M3 20h3m10 13h2M30 8h3M42 38h2" stroke="#fffdf0" stroke-opacity=".38" stroke-width=".8"/>
+                </pattern>
+                <pattern id="fine-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                  <path d="M0 0V6" stroke="#294738" stroke-opacity=".15" stroke-width="1"/>
+                </pattern>
+                <pattern id="meter-lines" width="12.8" height="30" patternUnits="userSpaceOnUse" x="60">
+                  <path d="M0 0V30" stroke="#e1e2c9" stroke-width="2"/>
+                </pattern>
+                <pattern id="edge-pattern" width="16" height="8" patternUnits="userSpaceOnUse">
+                  <path d="m0 4 4-3 4 3 4 3 4-3M0 4l4 3 4-3 4-3 4 3" fill="none" stroke="#365440" stroke-width=".65" opacity=".55"/>
+                </pattern>
+                <g id="ornament" fill="none" stroke="#35533f">
+                  <path d="M0 33V0h33M5 26V5h21" stroke-width="1.2"/>
+                  <path d="M0 0c0 16 17 16 17 0M0 0c16 0 16 17 0 17" stroke-width=".75"/>
+                  <path d="m10 10 4 4-4 4-4-4Z" fill="#35533f" stroke="none"/>
+                </g>
+                <g id="seal-star" fill="#9d4c28">
+                  <path d="M0-6 1.7-1.7 6 0 1.7 1.7 0 6-1.7 1.7-6 0-1.7-1.7Z"/>
+                </g>
+                <style>
+                  .cm { font-family: "Courier New", Courier, monospace; }
+                  .cs { font-family: Georgia, "Times New Roman", serif; }
+                  .ci { fill: #203b30; }
+                  .cf { fill: #49604a; }
+                  .cr { fill: #9d4c28; }
+                  .cl { stroke: #59705a; stroke-width: 1; fill: none; }
+                </style>
+              </defs>
+
+              <rect width="760" height="790" fill="#e1e2c9"/>
+              <rect width="760" height="790" fill="url(#paper-grain)"/>
+
+              <rect x="20" y="20" width="720" height="750" fill="none" stroke="#294738" stroke-width="1.8"/>
+              <rect x="26" y="26" width="708" height="738" fill="none" stroke="#536b53" stroke-width=".8"/>
+              <rect x="31" y="31" width="698" height="728" fill="none" stroke="#536b53" stroke-width=".55"/>
+
+              <use href="#ornament" transform="translate(36 36)"/>
+              <use href="#ornament" transform="translate(724 36) scale(-1 1)"/>
+              <use href="#ornament" transform="translate(36 754) scale(1 -1)"/>
+              <use href="#ornament" transform="translate(724 754) scale(-1 -1)"/>
+
+              <rect x="85" y="36" width="590" height="8" fill="url(#edge-pattern)"/>
+              <rect x="85" y="746" width="590" height="8" fill="url(#edge-pattern)"/>
+
+              <g class="cm cf" font-size="14">
+                <text x="60" y="78">phantom instruments</text>
+                <text x="700" y="78" text-anchor="end" id="cert-number">no. ph–0001</text>
+              </g>
+
+              <g transform="translate(380 82)" fill="none" stroke="#284735">
+                <circle r="26" stroke-width="1.2"/>
+                <circle r="22" stroke-width=".65"/>
+                <path d="M-18 0h8l5-11 7 22L7 0h11" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M0-26v5M0 21v5M-26 0h5M21 0h5" stroke-width="1"/>
+              </g>
+
+              <path d="M60 101h274m92 0h274" class="cl"/>
+
+              <g text-anchor="middle">
+                <text x="380" y="145" class="cm cf" font-size="14" letter-spacing="3.3">department of imaginary measures</text>
+                <text x="380" y="201" class="cs ci" font-size="58" letter-spacing="-2">phantom hangover</text>
+                <text x="380" y="246" class="cs ci" font-size="43" font-style="italic" letter-spacing="-1">calibration certificate</text>
+              </g>
+
+              <g class="cl">
+                <path d="M60 271h287m66 0h287"/>
+                <path d="m361 271 9-4 10 4 10-4 9 4-9 4-10-4-10 4Z"/>
+              </g>
+
+              <text x="380" y="304" class="cm cf" font-size="15" text-anchor="middle" letter-spacing="1.8">certified residual yesterday</text>
+
+              <g text-anchor="middle" class="cs ci">
+                <text id="cert-score" x="380" y="408" font-size="132" letter-spacing="-6">70%</text>
+                <text id="cert-verdict" x="380" y="443" font-size="26" font-style="italic">gravity has been turned up.</text>
+              </g>
+
+              <g>
+                <rect x="60" y="467" width="640" height="23" fill="#c7cdb1"/>
+                <rect x="60" y="467" width="640" height="23" fill="url(#fine-hatch)"/>
+                <rect id="cert-meter" x="60" y="467" width="448" height="23" fill="#345342"/>
+                <rect x="60" y="467" width="640" height="23" fill="url(#meter-lines)"/>
+                <rect x="60" y="467" width="640" height="23" fill="none" stroke="#294738" stroke-width="1.2"/>
+                <g id="cert-pointer" transform="translate(508 0)">
+                  <path d="M-6 455H6L0 463Z" fill="#9d4c28"/>
+                  <path d="M0 466v25" stroke="#9d4c28" stroke-width="2"/>
+                </g>
+                <path d="M60 494v7m160-7v7m160-7v7m160-7v7m160-7v7" class="cl"/>
+                <g class="cm cf" font-size="13">
+                  <text x="60" y="518">0</text>
+                  <text x="220" y="518" text-anchor="middle">25</text>
+                  <text x="380" y="518" text-anchor="middle">50</text>
+                  <text x="540" y="518" text-anchor="middle">75</text>
+                  <text x="700" y="518" text-anchor="end">100%</text>
+                </g>
+              </g>
+
+              <path d="M60 540h640" class="cl"/>
+
+              <g class="cm">
+                <text x="60" y="567" class="cf" font-size="13" letter-spacing="1.8">recorded conditions</text>
+                <g font-size="17" class="ci">
+                  <text x="60" y="597">sleep</text>
+                  <text x="60" y="624">caffeine</text>
+                  <text x="60" y="651">mystery drink</text>
+                  <text x="60" y="678">screen time</text>
+                </g>
+                <g stroke="#74836a" stroke-width=".9" stroke-dasharray="2 5">
+                  <path d="M124 593h220M158 620h186M208 647h136M185 674h159"/>
+                </g>
+                <g class="ci" font-size="17" text-anchor="end">
+                  <text id="cert-sleep" x="431" y="597">4 hours</text>
+                  <text id="cert-caffeine" x="431" y="624">3 cups</text>
+                  <text id="cert-mystery" x="431" y="651">2 units</text>
+                  <text id="cert-screen" x="431" y="678">6 hours</text>
+                </g>
+              </g>
+
+              <g id="stamp" transform="translate(590 619) rotate(-11)" opacity=".94">
+                <g fill="none" stroke="#9d4c28">
+                  <circle r="77" stroke-width="3"/>
+                  <circle r="71" stroke-width="1.2"/>
+                  <circle r="57" stroke-width="1.2" stroke-dasharray="2 3"/>
+                  <path d="M-65-25h130M-65 25h130" stroke-width="1.2"/>
+                </g>
+                <g text-anchor="middle" class="cm cr">
+                  <text y="-41" font-size="12" font-weight="bold" letter-spacing="1.4">phantom</text>
+                  <text y="45" font-size="11" font-weight="bold" letter-spacing="1.6">verified*</text>
+                  <text id="stamp-date" y="59" font-size="10">00.00.0000</text>
+                </g>
+                <use href="#seal-star" transform="translate(-46 -37) scale(.65)"/>
+                <use href="#seal-star" transform="translate(46 -37) scale(.65)"/>
+                <g>
+                  <rect x="-103" y="-19" width="206" height="38" rx="2" fill="#e1e2c9" stroke="#9d4c28" stroke-width="2.6"/>
+                  <rect x="-98" y="-14" width="196" height="28" fill="none" stroke="#9d4c28" stroke-width=".8"/>
+                  <text id="stamp-label" x="0" y="7" class="cm cr" font-size="22" font-weight="bold" letter-spacing=".7" text-anchor="middle">recalibrated</text>
+                </g>
+              </g>
+
+              <path d="M60 704h640" class="cl"/>
+              <g class="cm cf" font-size="12.5">
+                <text x="60" y="729">* fictional instrument. no medical validity.</text>
+                <text x="700" y="729" text-anchor="end">form 07 / rev. 3</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="preview-footer">
+            <div class="file-details">
+              <span>certificate.svg</span>
+              vector · entirely local
+            </div>
+            <button class="button button-secondary" type="button" id="download">
+              <svg width="17" height="17" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M10 2v11m0 0L5 8m5 5 5-5M3 13v4h14v-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              download svg
+            </button>
+          </div>
+          <p class="error" id="download-error" role="alert" hidden></p>
+        </div>
+      </section>
+    </div>
+
+    <div id="result" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+    <p class="footnote">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" stroke="currentColor"/>
+        <path d="M8 7v4M8 4.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      entirely fictional. not a health assessment, not medical advice, not admissible in court. nothing leaves this page.
+    </p>
+
+    <noscript>
+      <p class="error">javascript is required to operate this entirely imaginary instrument.</p>
+    </noscript>
+  </main>
+
+  <footer class="footer">
+    <span>phantom instruments &nbsp;·&nbsp; accuracy not included.</span>
+    <nav aria-label="other instruments">
+      <a href="flipclock.html">flipclock <span aria-hidden="true">↗</span></a>
+      <a href="beverage.html">beverage <span aria-hidden="true">↗</span></a>
+      <a href="stamp.html">stamp <span aria-hidden="true">↗</span></a>
+    </nav>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const $ = (id) => document.getElementById(id);
+
+  const fields = [
+    { id: "sleep", singular: "hour", plural: "hours" },
+    { id: "caffeine", singular: "cup", plural: "cups" },
+    { id: "mystery", singular: "unit", plural: "units" },
+    { id: "screen", singular: "hour", plural: "hours" }
+  ];
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const certificate = $("certificate");
+  const recalibrateButton = $("recalibrate");
+  const downloadButton = $("download");
+  const liveResult = $("result");
+  const baseStampTransform = "translate(590 619) rotate(-11)";
+
+  let reading = 0;
+  let revision = 1;
+  let animationFrame = null;
+  let announcementTimer = null;
+  let running = false;
+  let currentVerdict = "";
+
+  function formatAmount(value, field) {
+    return value + " " + (value === 1 ? field.singular : field.plural);
+  }
+
+  function dateLabel(date) {
+    const pad = (number) => String(number).padStart(2, "0");
+    return pad(date.getDate()) + "." +
+      pad(date.getMonth() + 1) + "." +
+      date.getFullYear();
+  }
+
+  function verdict(score) {
+    if (score === 0) return "yesterday has been acquitted.";
+    if (score < 15) return "suspiciously operational.";
+    if (score < 30) return "a faint echo of decisions.";
+    if (score < 45) return "minor atmospheric regret.";
+    if (score < 60) return "the room is being difficult.";
+    if (score < 75) return "gravity has been turned up.";
+    if (score < 90) return "morning has filed a complaint.";
+    if (score < 100) return "the ceiling is unusually loud.";
+    return "yesterday has won.";
+  }
+
+  function calculate(values) {
+    const absurdity =
+      (8 - values.sleep) * 5 +
+      values.caffeine * 3 +
+      values.mystery * 11 +
+      values.screen * 2 +
+      7;
+
+    return Math.max(0, Math.min(100, Math.round(absurdity)));
+  }
+
+  function readInputs() {
+    const values = {};
+
+    fields.forEach((field) => {
+      const input = $(field.id);
+      const value = Number(input.value);
+      const min = Number(input.min);
+      const max = Number(input.max);
+      const percentage = (value - min) / (max - min) * 100;
+      const label = formatAmount(value, field);
+
+      input.style.setProperty("--progress", percentage + "%");
+      input.setAttribute("aria-valuetext", label);
+      $(field.id + "-value").textContent = label;
+      $("cert-" + field.id).textContent = label;
+
+      values[field.id] = value;
+    });
+
+    reading = calculate(values);
+    currentVerdict = verdict(reading);
+
+    $("cert-verdict").textContent = currentVerdict;
+    $("cert-desc").textContent =
+      "fictional hangover reading: " + reading + " percent. " +
+      currentVerdict + " sleep: " + values.sleep + " hours. " +
+      "caffeine: " + values.caffeine + " cups. " +
+      "mystery drink: " + values.mystery + " units. " +
+      "screen time: " + values.screen + " hours. " +
+      "recalibrated. not a health assessment.";
+
+    return values;
+  }
+
+  function drawMeter(percent) {
+    const bounded = Math.max(0, Math.min(100, percent));
+    const width = 640 * bounded / 100;
+
+    $("cert-score").textContent = Math.round(bounded) + "%";
+    $("cert-meter").setAttribute("width", width.toFixed(2));
+    $("cert-pointer").setAttribute(
+      "transform",
+      "translate(" + (60 + width).toFixed(2) + " 0)"
+    );
+  }
+
+  function updateCertificateDetails() {
+    $("cert-number").textContent =
+      "no. ph–" + String(revision).padStart(4, "0");
+    $("stamp-date").textContent = dateLabel(new Date());
+  }
+
+  function announce(message, delay) {
+    window.clearTimeout(announcementTimer);
+
+    announcementTimer = window.setTimeout(function () {
+      liveResult.textContent = message;
+    }, delay || 0);
+  }
+
+  function announceReading(prefix, delay) {
+    announce(
+      prefix + " fictional hangover: " + reading + " percent. " +
+      currentVerdict,
+      delay
+    );
+  }
+
+  function stopAnimation() {
+    if (animationFrame !== null) {
+      window.cancelAnimationFrame(animationFrame);
+      animationFrame = null;
+    }
+
+    running = false;
+    recalibrateButton.classList.remove("is-running");
+    $("stamp").setAttribute("transform", baseStampTransform);
+    $("stamp").setAttribute("opacity", ".94");
+    $("status").textContent = "calibrated";
+    certificate.removeAttribute("aria-busy");
+  }
+
+  function finishCalibration(shouldAnnounce) {
+    stopAnimation();
+    drawMeter(reading);
+    updateCertificateDetails();
+
+    if (shouldAnnounce) {
+      announceReading("certificate " + revision + " recalibrated.", 0);
+    }
+  }
+
+  function handleInput() {
+    stopAnimation();
+    readInputs();
+    drawMeter(reading);
+    updateCertificateDetails();
+    announceReading("preview updated.", 220);
+  }
+
+  function recalibrate() {
+    stopAnimation();
+    window.clearTimeout(announcementTimer);
+
+    revision += 1;
+    readInputs();
+    updateCertificateDetails();
+
+    if (reducedMotion.matches) {
+      finishCalibration(true);
+      return;
+    }
+
+    running = true;
+    certificate.setAttribute("aria-busy", "true");
+    $("status").textContent = "measuring…";
+    recalibrateButton.classList.add("is-running");
+
+    const duration = 1250;
+    const start = performance.now();
+
+    function frame(now) {
+      const progress = Math.min(1, (now - start) / duration);
+      let position;
+
+      if (progress < .38) {
+        const phase = progress / .38;
+        position = 100 * (1 - Math.pow(1 - phase, 3));
+      } else {
+        const phase = (progress - .38) / .62;
+        const eased = 1 - Math.pow(1 - phase, 3);
+        position = 100 + (reading - 100) * eased;
+      }
+
+      drawMeter(position);
+
+      if (progress < .72) {
+        $("stamp").setAttribute("opacity", ".17");
+        $("stamp").setAttribute("transform", baseStampTransform);
+      } else {
+        const phase = (progress - .72) / .28;
+        const scale = 1 + .23 * Math.pow(1 - phase, 3);
+
+        $("stamp").setAttribute(
+          "transform",
+          baseStampTransform + " scale(" + scale.toFixed(4) + ")"
+        );
+
+        $("stamp").setAttribute(
+          "opacity",
+          String(.17 + .77 * Math.min(1, phase * 2.4))
+        );
+      }
+
+      if (progress < 1) {
+        animationFrame = window.requestAnimationFrame(frame);
+      } else {
+        finishCalibration(true);
+      }
+    }
+
+    animationFrame = window.requestAnimationFrame(frame);
+  }
+
+  function downloadCertificate() {
+    const error = $("download-error");
+    error.hidden = true;
+
+    if (running) {
+      finishCalibration(false);
+    }
+
+    try {
+      readInputs();
+      drawMeter(reading);
+      updateCertificateDetails();
+
+      const clone = certificate.cloneNode(true);
+      clone.removeAttribute("aria-busy");
+      clone.setAttribute("width", "760");
+      clone.setAttribute("height", "790");
+
+      const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        new XMLSerializer().serializeToString(clone);
+
+      const blob = new Blob([xml], {
+        type: "image/svg+xml;charset=utf-8"
+      });
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+
+      link.href = url;
+      link.download =
+        "phantom-hangover-" +
+        String(reading).padStart(3, "0") + "-percent-" +
+        String(revision).padStart(4, "0") + ".svg";
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 30000);
+
+      announce(
+        "svg certificate prepared for download. fictional reading: " +
+        reading + " percent.",
+        0
+      );
+    } catch (err) {
+      error.textContent =
+        "the imaginary filing cabinet is stuck. the certificate could not be downloaded.";
+      error.hidden = false;
+    }
+  }
+
+  fields.forEach((field) => {
+    $(field.id).addEventListener("input", handleInput);
+  });
+
+  recalibrateButton.addEventListener("click", recalibrate);
+  downloadButton.addEventListener("click", downloadCertificate);
+
+  function motionPreferenceChanged(event) {
+    if (event.matches && running) {
+      finishCalibration(true);
+    }
+  }
+
+  if (typeof reducedMotion.addEventListener === "function") {
+    reducedMotion.addEventListener("change", motionPreferenceChanged);
+  } else if (typeof reducedMotion.addListener === "function") {
+    reducedMotion.addListener(motionPreferenceChanged);
+  }
+
+  window.addEventListener("beforeprint", function () {
+    if (running) finishCalibration(false);
+  });
+
+  readInputs();
+  drawMeter(reading);
+  updateCertificateDetails();
+  announceReading("initial calibration.", 100);
+})();
+</script>
+</body>
+</html>
