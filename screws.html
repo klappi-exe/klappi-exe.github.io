@@ -1,0 +1,1421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101713">
+<title>jar of screws — department of loose hardware</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #101713;
+  --panel: #141e18;
+  --ink: #e0e5d9;
+  --muted: #99aa9b;
+  --dim: #7f9384;
+  --line: #324238;
+  --amber: #e9b66c;
+  --amber-bright: #ffcf86;
+  --green: #a4c4a4;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  --sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 13px/1.6 var(--mono);
+  background:
+    radial-gradient(ellipse at 18% 23%, #1b2a204a, transparent 52%),
+    var(--bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  color: #101713;
+  background: var(--amber);
+}
+
+a {
+  color: inherit;
+  text-decoration-color: #617566;
+  text-underline-offset: 4px;
+}
+
+a:hover { color: var(--amber-bright); }
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--amber-bright);
+  outline-offset: 5px;
+}
+
+button { font: inherit; }
+
+.page {
+  width: min(1260px, calc(100% - 112px));
+  margin: 0 auto;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 85px;
+  border-bottom: 1px solid var(--line);
+}
+
+.department {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #bdcbbb;
+  font-size: 12px;
+  letter-spacing: .025em;
+}
+
+.seal {
+  width: 32px;
+  height: 32px;
+  color: var(--amber);
+  flex: none;
+}
+
+.back {
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+.back span {
+  margin-right: 7px;
+  color: var(--amber);
+}
+
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 36px;
+  padding: 55px 0 39px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--amber);
+  font-size: 11px;
+  letter-spacing: .065em;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 18px;
+  height: 1px;
+  background: currentColor;
+}
+
+h1 {
+  font-family: var(--sans);
+  font-size: clamp(52px, 6.5vw, 89px);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -.07em;
+  margin: 15px 0 14px;
+  color: #e5e9df;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.file-card {
+  min-width: 220px;
+  margin-bottom: 3px;
+  border-left: 1px solid var(--line);
+  padding-left: 23px;
+  font-size: 11px;
+}
+
+.file-card p {
+  margin: 5px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.file-card span { color: var(--dim); }
+.file-card strong { font-weight: 400; color: #c3cfc1; }
+
+.audit {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  border: 1px solid #3c4b3f;
+  background: #17221b;
+}
+
+.metric {
+  padding: 20px 26px 21px;
+  min-width: 0;
+}
+
+.metric + .metric { border-left: 1px solid #36463a; }
+
+.metric-label {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  display: block;
+  font-family: var(--sans);
+  font-size: 34px;
+  font-weight: 400;
+  letter-spacing: -.045em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value small {
+  font: 11px var(--mono);
+  color: var(--dim);
+  letter-spacing: 0;
+  margin-left: 6px;
+}
+
+.discrepancy { color: var(--amber); }
+
+.disposition {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.disposition .metric-value {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font: 13px/1.5 var(--mono);
+  letter-spacing: 0;
+  color: var(--amber);
+}
+
+.stamp {
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #97804b;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  font-size: 11px;
+  transform: rotate(-6deg);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(310px, .84fr) minmax(0, 1.42fr);
+  gap: clamp(30px, 4.5vw, 66px);
+  margin: 47px 0 0;
+  align-items: start;
+}
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 15px;
+  border-bottom: 1px solid var(--line);
+}
+
+h2 {
+  font-family: var(--sans);
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -.035em;
+  font-weight: 500;
+  margin: 0;
+}
+
+.section-number {
+  color: var(--dim);
+  font-size: 11px;
+  margin-right: 8px;
+  font-family: var(--mono);
+  letter-spacing: 0;
+}
+
+.section-note {
+  color: var(--dim);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+figure { margin: 0; }
+
+.plate {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(#74977e0b 1px, transparent 1px),
+    linear-gradient(90deg, #74977e0b 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 46%, #263c2e80, transparent 74%);
+  background-size: 26px 26px, 26px 26px, auto;
+  border-bottom: 1px solid var(--line);
+}
+
+.plate::before,
+.plate::after {
+  content: "";
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  pointer-events: none;
+}
+
+.plate::before {
+  top: 15px;
+  left: 0;
+  border-left: 1px solid #586c5b;
+  border-top: 1px solid #586c5b;
+}
+
+.plate::after {
+  bottom: 15px;
+  right: 0;
+  border-right: 1px solid #586c5b;
+  border-bottom: 1px solid #586c5b;
+}
+
+.jar {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 665px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.jar .piece {
+  --metal: #b6bba6;
+  --shadow: #596c5e;
+  --edge: #dfe2c9;
+  color: var(--metal);
+  outline: none;
+}
+
+.js .jar .piece { cursor: pointer; }
+
+.piece .halo {
+  fill: #e9b66c0a;
+  stroke: var(--amber);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0;
+  transition: opacity .16s ease;
+}
+
+.piece .tag rect {
+  fill: #17231c;
+  stroke: #536b58;
+  stroke-width: .8;
+}
+
+.piece .tag text {
+  fill: #adc2a9;
+  font: 10px var(--mono);
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+
+.piece.is-selected,
+.piece:focus-visible,
+.js .piece:hover {
+  --metal: #edb969 !important;
+  --shadow: #906a36 !important;
+  --edge: #ffe0a1 !important;
+}
+
+.piece.is-selected .halo,
+.piece:focus-visible .halo,
+.js .piece:hover .halo { opacity: 1; }
+
+.piece.is-selected .tag rect,
+.piece:focus-visible .tag rect,
+.js .piece:hover .tag rect {
+  fill: var(--amber);
+  stroke: var(--amber-bright);
+}
+
+.piece.is-selected .tag text,
+.piece:focus-visible .tag text,
+.js .piece:hover .tag text {
+  fill: #182019;
+  font-weight: 700;
+}
+
+.piece:focus-visible .halo {
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+.piece .hit {
+  fill: transparent;
+  pointer-events: all;
+}
+
+.glass-detail { pointer-events: none; }
+
+figcaption {
+  padding: 15px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.75;
+}
+
+figcaption .fig { color: var(--amber); }
+
+.selection-box {
+  display: none;
+  padding: 15px 16px;
+  min-height: 92px;
+  background: #18231c;
+  border-left: 2px solid #627d65;
+}
+
+.js .selection-box { display: block; }
+.selection-box.has-selection { border-color: var(--amber); }
+
+.selection-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  align-items: baseline;
+  margin-bottom: 7px;
+}
+
+.selection-label {
+  color: var(--dim);
+  font-size: 10px;
+}
+
+#clear {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 10px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+#clear:hover { color: var(--amber); }
+#clear[hidden] { display: none; }
+
+#selection {
+  margin: 0;
+  color: #bfcebd;
+  line-height: 1.6;
+  font-size: 12px;
+}
+
+.has-selection #selection { color: var(--amber-bright); }
+
+.table-wrap { width: 100%; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+col.ref-col { width: 9%; }
+col.description-col { width: 36%; }
+col.origin-col { width: 36%; }
+col.status-col { width: 19%; }
+
+th {
+  padding: 16px 8px;
+  color: var(--dim);
+  font-size: 10px;
+  font-weight: 400;
+  vertical-align: bottom;
+  border-bottom: 1px solid var(--line);
+}
+
+th:first-child,
+td:first-child { padding-left: 8px; }
+
+th:last-child,
+td:last-child { padding-right: 3px; }
+
+td {
+  padding: 16px 8px;
+  border-bottom: 1px solid #2b3a30;
+  vertical-align: middle;
+  transition: background .15s ease;
+  overflow-wrap: anywhere;
+}
+
+td:nth-child(2) { color: #d8e1d4; }
+td:nth-child(3) { color: #a1b2a2; }
+td:nth-child(4) { color: #a9c4a7; font-size: 11px; }
+
+td.ref {
+  color: var(--amber);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ref button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 3px 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.ref button:focus-visible {
+  outline-offset: 3px;
+  border-radius: 1px;
+}
+
+.qty {
+  display: inline-block;
+  color: var(--dim);
+  font-size: 10px;
+  white-space: nowrap;
+  margin-left: 3px;
+}
+
+.status-warn { color: var(--amber); }
+
+.js tbody tr { cursor: pointer; }
+
+.js tbody tr:hover td,
+.js tbody tr:focus-within td {
+  background: #1e2c22;
+}
+
+tbody tr.is-selected td {
+  background: #352e20;
+  border-bottom-color: #635037;
+}
+
+tbody tr.is-selected td:first-child {
+  box-shadow: inset 2px 0 0 var(--amber);
+}
+
+tbody tr.is-selected td:nth-child(2),
+tbody tr.is-selected td:nth-child(3),
+tbody tr.is-selected td:nth-child(4),
+tbody tr.is-selected .qty {
+  color: #eacda0;
+}
+
+tfoot td {
+  padding-top: 16px;
+  padding-bottom: 16px;
+  color: var(--dim) !important;
+  font-size: 11px;
+  border-bottom: 1px solid var(--line);
+}
+
+tfoot td:last-child {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--amber) !important;
+}
+
+.table-note {
+  color: var(--dim);
+  font-size: 11px;
+  margin: 15px 8px 0;
+  line-height: 1.7;
+}
+
+.memo {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  margin-top: 55px;
+  padding: 29px 0 32px;
+  gap: 30px;
+}
+
+.memo h2 {
+  font: 12px/1.6 var(--mono);
+  color: var(--amber);
+  letter-spacing: 0;
+}
+
+.memo p {
+  margin: 0;
+  max-width: 710px;
+  font-family: var(--sans);
+  font-size: 18px;
+  letter-spacing: -.015em;
+  line-height: 1.65;
+  color: #bdcbbb;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 24px;
+  padding: 28px 0 46px;
+  color: var(--dim);
+  font-size: 11px;
+}
+
+footer nav {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px 23px;
+}
+
+footer a { color: #bdcbbb; }
+footer .end { white-space: nowrap; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (min-width: 1100px) {
+  .specimen { position: sticky; top: 24px; }
+}
+
+@media (max-width: 1050px) {
+  .page { width: calc(100% - 72px); }
+  .workspace { grid-template-columns: minmax(275px, .75fr) minmax(0, 1.25fr); gap: 28px; }
+  td { padding: 14px 5px; }
+  th { padding-left: 5px; padding-right: 5px; }
+  table { font-size: 11px; }
+  td:nth-child(4) { font-size: 10px; }
+  .metric { padding: 19px 20px; }
+}
+
+@media (max-width: 830px) {
+  .page { width: min(650px, calc(100% - 48px)); }
+  .workspace { grid-template-columns: 1fr; gap: 43px; }
+  .hero { padding-top: 40px; }
+  .file-card { display: none; }
+  .jar { max-height: 610px; }
+  .metric { padding: 17px; }
+  .metric-value { font-size: 29px; }
+  .metric-value small { display: none; }
+  .disposition .metric-value { font-size: 12px; }
+  table { font-size: 12px; }
+  td { padding: 15px 8px; }
+  th { padding-left: 8px; padding-right: 8px; }
+  td:nth-child(4) { font-size: 11px; }
+}
+
+@media (max-width: 520px) {
+  .page { width: calc(100% - 36px); }
+  .masthead { min-height: 69px; gap: 10px; }
+  .department { font-size: 10px; gap: 9px; letter-spacing: 0; }
+  .seal { width: 26px; height: 26px; }
+  .back { font-size: 11px; }
+  .back span { margin-right: 3px; }
+  .hero { padding: 35px 0 28px; }
+  h1 { font-size: clamp(46px, 12vw, 63px); }
+  .subtitle { font-size: 11px; }
+  .audit { grid-template-columns: repeat(3, 1fr); }
+  .metric { padding: 14px; }
+  .metric-label { font-size: 10px; }
+  .metric-value { font-size: 28px; }
+  .metric.disposition {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid #36463a;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 14px;
+  }
+  .disposition .metric-label { margin: 0; }
+  .workspace { margin-top: 35px; }
+  .section-head { padding-bottom: 12px; }
+  h2 { font-size: 18px; }
+  .jar { width: 100%; max-height: none; }
+  table { font-size: 11px; }
+  col.ref-col { width: 10%; }
+  col.description-col { width: 33%; }
+  col.origin-col { width: 34%; }
+  col.status-col { width: 23%; }
+  th { font-size: 9px; padding: 13px 3px; }
+  td { padding: 14px 3px; }
+  td:first-child, th:first-child { padding-left: 4px; }
+  td:last-child, th:last-child { padding-right: 0; }
+  td:nth-child(4) { font-size: 10px; }
+  .qty { display: block; margin: 3px 0 0; }
+  .memo { grid-template-columns: 1fr; gap: 13px; margin-top: 39px; padding: 23px 0; }
+  .memo p { font-size: 16px; }
+  footer { flex-direction: column; gap: 18px; }
+  footer nav { gap: 12px 18px; }
+  footer nav span { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition: none !important; }
+}
+
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: white;
+    --ink: #111;
+    --muted: #444;
+    --dim: #555;
+    --line: #aaa;
+    --amber: #81521b;
+  }
+  body { background: white; color: #111; }
+  .page { width: 100%; }
+  .back, .selection-box, footer { display: none !important; }
+  .workspace { display: block; }
+  .specimen { position: static; }
+  .plate { background: #17231c; print-color-adjust: exact; }
+  .jar { height: 450px; }
+  .audit { background: white; }
+  h1, h2, .department, .metric-value, td, .memo p, .file-card strong {
+    color: #111 !important;
+  }
+  tbody tr { break-inside: avoid; }
+  .inventory { margin-top: 25px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="masthead">
+    <div class="department">
+      <svg class="seal" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <path d="M18 2.5 31.4 10.25v15.5L18 33.5 4.6 25.75v-15.5Z" stroke="currentColor" stroke-width="1.2"/>
+        <path d="M18 6.2 28.2 12v12L18 29.8 7.8 24V12Z" stroke="currentColor" stroke-width=".7" opacity=".55"/>
+        <circle cx="18" cy="18" r="7.2" stroke="currentColor" stroke-width="1.3"/>
+        <path d="m12.5 22.6 11-9.2m-9.2 10.8 11-9.2" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+      <span>department of loose hardware</span>
+    </div>
+    <a class="back" href="/"><span aria-hidden="true">←</span> back</a>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div>
+        <div class="eyebrow">domestic inventory / register 04</div>
+        <h1 id="page-title">jar of screws</h1>
+        <p class="subtitle">miscellaneous fixings retained on the grounds that they may come in handy.</p>
+      </div>
+      <aside class="file-card" aria-label="filing information">
+        <p><span>file</span><strong>dlh–04 / b</strong></p>
+        <p><span>location</span><strong>third shelf</strong></p>
+        <p><span>last opened</span><strong>by mistake</strong></p>
+      </aside>
+    </section>
+
+    <section class="audit" aria-label="inventory discrepancy">
+      <div class="metric">
+        <span class="metric-label">declared</span>
+        <span class="metric-value">23<small>pieces</small></span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">observed</span>
+        <span class="metric-value">26<small>pieces</small></span>
+      </div>
+      <div class="metric">
+        <span class="metric-label">discrepancy</span>
+        <span class="metric-value discrepancy">+3<small>pieces</small></span>
+      </div>
+      <div class="metric disposition">
+        <span class="metric-label">disposition</span>
+        <span class="metric-value"><span class="stamp" aria-hidden="true">✓</span>no further action</span>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="specimen" aria-labelledby="specimen-title">
+        <div class="section-head">
+          <h2 id="specimen-title"><span class="section-number">01.</span>the vessel</h2>
+          <span class="section-note">not to scale</span>
+        </div>
+
+        <figure>
+          <div class="plate">
+            <svg class="jar" viewBox="0 0 420 576" xmlns="http://www.w3.org/2000/svg" aria-labelledby="jar-title jar-desc">
+              <title id="jar-title">a glass jar containing fourteen representative screws and fixings</title>
+              <desc id="jar-desc">a green glass jar with a ribbed metal lid. fourteen numbered specimens correspond to the fourteen references in the inventory. each represents one or more pieces.</desc>
+              <defs>
+                <linearGradient id="glass" x1="0" x2="1" y1="0" y2=".12">
+                  <stop offset="0" stop-color="#8db49b" stop-opacity=".28"/>
+                  <stop offset=".09" stop-color="#6f9d81" stop-opacity=".12"/>
+                  <stop offset=".3" stop-color="#9abda3" stop-opacity=".045"/>
+                  <stop offset=".72" stop-color="#b4cfac" stop-opacity=".025"/>
+                  <stop offset=".93" stop-color="#7eaa8c" stop-opacity=".15"/>
+                  <stop offset="1" stop-color="#9ac0a3" stop-opacity=".25"/>
+                </linearGradient>
+                <linearGradient id="glass-edge" x1="0" x2="1">
+                  <stop stop-color="#769783"/>
+                  <stop offset=".23" stop-color="#b0cbb0"/>
+                  <stop offset=".56" stop-color="#58735e"/>
+                  <stop offset=".87" stop-color="#83a38b"/>
+                  <stop offset="1" stop-color="#5b7864"/>
+                </linearGradient>
+                <linearGradient id="lid" x1="0" y1="0" x2="1" y2="0">
+                  <stop stop-color="#394c40"/>
+                  <stop offset=".1" stop-color="#687d68"/>
+                  <stop offset=".32" stop-color="#83917a"/>
+                  <stop offset=".57" stop-color="#62755f"/>
+                  <stop offset=".87" stop-color="#415646"/>
+                  <stop offset="1" stop-color="#283d31"/>
+                </linearGradient>
+                <linearGradient id="lid-top" x1="0" y1="0" x2="0" y2="1">
+                  <stop stop-color="#88967c"/>
+                  <stop offset="1" stop-color="#475d4c"/>
+                </linearGradient>
+                <linearGradient id="base" x1="0" x2="0" y1="0" y2="1">
+                  <stop stop-color="#71927a" stop-opacity=".04"/>
+                  <stop offset="1" stop-color="#89ae91" stop-opacity=".25"/>
+                </linearGradient>
+                <radialGradient id="ground">
+                  <stop stop-color="#050d08" stop-opacity=".85"/>
+                  <stop offset="1" stop-color="#050d08" stop-opacity="0"/>
+                </radialGradient>
+                <pattern id="ribs" width="5" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M1 0v30" stroke="#1d3226" stroke-width="1.1" opacity=".65"/>
+                  <path d="M2.5 0v30" stroke="#bdc8aa" stroke-width=".65" opacity=".6"/>
+                </pattern>
+                <pattern id="paper" width="7" height="7" patternUnits="userSpaceOnUse">
+                  <path d="M0 1h3M4 5h2" stroke="#6f6a4d" stroke-width=".45" opacity=".3"/>
+                </pattern>
+
+                <!-- reusable, hand-drawn metalwork -->
+                <g id="wood-screw">
+                  <path d="M-5-22H5V14L0 34-5 14Z" fill="var(--shadow)"/>
+                  <path d="M-4-22H2V15L0 30-4 14Z" fill="currentColor"/>
+                  <path d="M-2-20V14L0 28" fill="none" stroke="var(--edge)" stroke-width="1.1"/>
+                  <g stroke-linejoin="round" stroke-linecap="round">
+                    <path d="m-6-9 12-5M-6-3l12-5M-6 3l12-5M-6 9l12-5M-6 15l12-5M-5 20l10-4M-3 25l6-3M-2 29l4-2" stroke="var(--shadow)" stroke-width="3.5"/>
+                    <path d="m-6-10 12-5M-6-4l12-5M-6 2l12-5M-6 8l12-5M-6 14l12-5M-5 19l10-4M-3 24l6-3M-2 28l4-2" stroke="currentColor" stroke-width="2"/>
+                    <path d="m-5-11 7-3M-5-5l7-3M-5 1l7-3M-5 7l7-3M-5 13l7-3M-4 18l6-3M-3 23l4-2" stroke="var(--edge)" stroke-width=".7"/>
+                  </g>
+                  <path d="M-12-29H12L5-20H-5Z" fill="var(--shadow)" stroke="var(--shadow)" stroke-width="1"/>
+                  <path d="M-11-29H8L2-21H-5Z" fill="currentColor"/>
+                  <path d="M-11-29h22" stroke="var(--edge)" stroke-width="2"/>
+                  <path d="M-11-31Q0-35 11-31L12-28Q0-25-12-28Z" fill="currentColor" stroke="var(--shadow)" stroke-width="1"/>
+                  <path d="M-7-31 7-28.5" stroke="#24342a" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M-7-30 7-27.5" stroke="var(--edge)" stroke-width=".55"/>
+                </g>
+
+                <g id="machine-screw">
+                  <path d="M-5-21H5V26L3 29H-4L-5 26Z" fill="var(--shadow)"/>
+                  <path d="M-4-21H2V27H-4Z" fill="currentColor"/>
+                  <path d="M-1-20V26" stroke="var(--edge)" stroke-width="1.2"/>
+                  <path d="m-6-15 12-3m-12 7 12-3m-12 7 12-3m-12 7 12-3M-6 1l12-3M-6 5l12-3M-6 9l12-3M-6 13l12-3M-6 17l12-3M-6 21l12-3M-6 25l12-3M-5 28l10-3" stroke="var(--shadow)" stroke-width="2.7" stroke-linecap="round"/>
+                  <path d="m-6-16 12-3m-12 7 12-3m-12 7 12-3m-12 7 12-3M-6 0l12-3M-6 4l12-3M-6 8l12-3M-6 12l12-3M-6 16l12-3M-6 20l12-3M-6 24l12-3M-5 27l10-3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M-12-27Q-12-33 0-34Q12-33 12-27V-21Q0-17-12-21Z" fill="var(--shadow)"/>
+                  <path d="M-12-27Q-12-33 0-34Q8-32 8-27V-22Q-2-20-12-22Z" fill="currentColor"/>
+                  <ellipse cy="-28" rx="11.5" ry="5.7" fill="currentColor" stroke="var(--edge)" stroke-width=".8"/>
+                  <path d="M-7-29 7-27M2-32-2-24" fill="none" stroke="#25352b" stroke-width="2.7" stroke-linecap="round"/>
+                  <path d="M-10-23Q0-20 10-23" fill="none" stroke="var(--edge)" stroke-width=".7"/>
+                </g>
+
+                <g id="hex-bolt">
+                  <path d="M-6-20H6V28L4 31H-5L-6 28Z" fill="var(--shadow)"/>
+                  <path d="M-5-20H2V29H-5Z" fill="currentColor"/>
+                  <path d="M-3-19V28" stroke="var(--edge)" stroke-width="1"/>
+                  <path d="m-7 3 14-4M-7 8 7 4M-7 13 7 9M-7 18l14-4M-7 23l14-4M-7 28l14-4" stroke="var(--shadow)" stroke-width="3.4" stroke-linecap="round"/>
+                  <path d="m-7 2 14-4M-7 7 7 3M-7 12 7 8M-7 17l14-4M-7 22l14-4M-7 27l14-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M-14-29-7-35H7L14-29V-20L6-16H-7L-14-20Z" fill="var(--shadow)" stroke="#293a2e" stroke-width=".8"/>
+                  <path d="M-14-29-7-24H7L14-29 7-35H-7Z" fill="currentColor" stroke="var(--edge)" stroke-width=".8"/>
+                  <path d="M-14-29-7-24V-16L-14-20Z" fill="currentColor"/>
+                  <path d="M-7-24H7V-16H-7Z" fill="currentColor" opacity=".65"/>
+                  <path d="M-7-24V-16M7-24V-16" stroke="var(--edge)" stroke-width=".8"/>
+                  <path d="m-4-30 2-2h4l2 2-2 2h-4Z" fill="var(--shadow)" opacity=".8"/>
+                </g>
+
+                <g id="short-screw">
+                  <path d="M-5-8H5V14L0 23-5 14Z" fill="var(--shadow)"/>
+                  <path d="M-4-8H2V15L0 20-4 14Z" fill="currentColor"/>
+                  <path d="m-6-1 12-5M-6 5 6 0M-6 11l12-5M-5 16l10-4M-2 20l5-2" stroke="var(--shadow)" stroke-width="3.8" stroke-linecap="round"/>
+                  <path d="m-6-2 12-5M-6 4 6-1M-6 10l12-5M-5 15l10-4M-2 19l5-2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M-12-16Q0-27 12-16V-9Q0-5-12-9Z" fill="var(--shadow)"/>
+                  <path d="M-12-16Q0-27 10-16V-10Q0-7-12-10Z" fill="currentColor"/>
+                  <ellipse cy="-16" rx="11" ry="6" fill="currentColor" stroke="var(--edge)" stroke-width=".9"/>
+                  <path d="m-7-18 14 4m-5-6-4 8" stroke="#27372d" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+
+                <g id="tag-box">
+                  <rect x="-12" y="-8" width="24" height="16" rx="2"/>
+                </g>
+              </defs>
+
+              <!-- registration marks and measurement scale -->
+              <g fill="none" stroke="#526b58" stroke-width=".8" opacity=".72">
+                <path d="M25 128h12M25 224h12M25 320h12M25 416h12M25 512h12"/>
+                <path d="M28 152h6M28 176h6M28 200h6M28 248h6M28 272h6M28 296h6M28 344h6M28 368h6M28 392h6M28 440h6M28 464h6M28 488h6"/>
+                <path d="M31 128v384" stroke-dasharray="1 5"/>
+                <path d="M380 117h9m-4.5-4.5v9M380 514h9m-4.5-4.5v9"/>
+              </g>
+              <g fill="#637c68" font-family="monospace" font-size="8">
+                <text x="36" y="125">a</text>
+                <text x="36" y="522">b</text>
+                <text x="377" y="335" transform="rotate(90 377 335)">approx.</text>
+              </g>
+
+              <ellipse cx="213" cy="531" rx="178" ry="27" fill="url(#ground)"/>
+
+              <!-- rear wall and base -->
+              <path d="M104 77V98Q104 110 85 119Q55 132 54 164L51 472Q51 512 77 523Q104 535 210 535Q316 535 343 523Q369 512 369 472L366 164Q365 132 335 119Q316 110 316 98V77Z" fill="#172a20" fill-opacity=".87" stroke="#65836c" stroke-width="1.7"/>
+              <path d="M104 77V98Q104 110 85 119Q55 132 54 164L51 472Q51 512 77 523Q104 535 210 535Q316 535 343 523Q369 512 369 472L366 164Q365 132 335 119Q316 110 316 98V77Z" fill="url(#glass)"/>
+              <path d="M65 168Q65 138 94 125Q115 116 115 99H305Q305 116 326 125Q355 138 355 168L358 472Q358 506 337 514Q304 525 210 525Q116 525 83 514Q62 506 62 472Z" fill="none" stroke="#56715c" stroke-width="1" opacity=".65"/>
+              <path d="M53 467Q70 492 210 493Q350 492 367 467L368 486Q368 516 342 524Q301 535 210 535Q119 535 78 524Q52 516 52 486Z" fill="url(#base)"/>
+              <ellipse cx="210" cy="491" rx="151" ry="27" fill="#192c21" fill-opacity=".5" stroke="#67836b" stroke-width="1" opacity=".6"/>
+              <ellipse cx="210" cy="500" rx="142" ry="20" fill="none" stroke="#42624d" stroke-width="1"/>
+              <path d="M92 128Q210 148 328 128M72 153Q210 169 348 153" fill="none" stroke="#7d9d80" stroke-width=".8" opacity=".26"/>
+
+              <!-- the thirteen screws and one grandfathered bolt -->
+              <g id="specimens">
+                <g class="piece" data-ref="01" transform="translate(116 184)" style="--metal:#b5ad87;--shadow:#69664d;--edge:#e0cea0">
+                  <title>01 — brass woodscrew</title>
+                  <ellipse class="halo" rx="40" ry="38"/>
+                  <g transform="rotate(-41) scale(1.04)">
+                    <use href="#wood-screw"/>
+                  </g>
+                  <rect class="hit" x="-38" y="-34" width="76" height="69" rx="16"/>
+                  <g class="tag" transform="translate(-24 27)">
+                    <use href="#tag-box"/><text y=".5">01</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="02" transform="translate(208 178)" style="--metal:#aebfb5;--shadow:#526e61;--edge:#d3dfd0">
+                  <title>02 — machine screw, m4</title>
+                  <ellipse class="halo" rx="38" ry="39"/>
+                  <g transform="rotate(24) scale(.98)">
+                    <use href="#machine-screw"/>
+                  </g>
+                  <rect class="hit" x="-37" y="-36" width="74" height="72" rx="16"/>
+                  <g class="tag" transform="translate(23 26)">
+                    <use href="#tag-box"/><text y=".5">02</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="03" transform="translate(302 185)" style="--metal:#999e8e;--shadow:#4c5b4e;--edge:#c3c8af">
+                  <title>03 — short black screw</title>
+                  <ellipse class="halo" rx="37" ry="34"/>
+                  <g transform="rotate(64) scale(1.1)">
+                    <use href="#short-screw"/>
+                  </g>
+                  <rect class="hit" x="-36" y="-33" width="72" height="66" rx="16"/>
+                  <g class="tag" transform="translate(23 24)">
+                    <use href="#tag-box"/><text y=".5">03</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="04" transform="translate(128 259)" style="--metal:#b4bca5;--shadow:#5b705d;--edge:#d2ddbc">
+                  <title>04 — long countersunk screw</title>
+                  <ellipse class="halo" rx="46" ry="36"/>
+                  <g transform="rotate(57) scale(1.23)">
+                    <use href="#wood-screw"/>
+                  </g>
+                  <rect class="hit" x="-43" y="-34" width="86" height="68" rx="16"/>
+                  <g class="tag" transform="translate(28 25)">
+                    <use href="#tag-box"/><text y=".5">04</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="05" transform="translate(212 254)" style="--metal:#b3ab8f;--shadow:#6e624e;--edge:#d6cda9">
+                  <title>05 — flat-pack screw</title>
+                  <ellipse class="halo" rx="34" ry="35"/>
+                  <g transform="rotate(-20) scale(.87)">
+                    <use href="#machine-screw"/>
+                  </g>
+                  <rect class="hit" x="-33" y="-34" width="66" height="68" rx="16"/>
+                  <g class="tag" transform="translate(-21 24)">
+                    <use href="#tag-box"/><text y=".5">05</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="06" transform="translate(302 262)" style="--metal:#c7d5cf;--shadow:#758e85;--edge:#f0fff6">
+                  <title>06 — unusually clean screw, suspicious</title>
+                  <ellipse class="halo" rx="40" ry="37"/>
+                  <g transform="rotate(-42) scale(1.03)">
+                    <use href="#machine-screw"/>
+                  </g>
+                  <path d="M23-24v14m-7-7h14M30-31v7m-3.5-3.5h7" stroke="var(--edge)" stroke-width="1" fill="none" opacity=".9"/>
+                  <rect class="hit" x="-38" y="-35" width="76" height="70" rx="16"/>
+                  <g class="tag" transform="translate(-23 26)">
+                    <use href="#tag-box"/><text y=".5">06</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="07" transform="translate(128 338)" style="--metal:#ac8c68;--shadow:#68523c;--edge:#d5ac7b">
+                  <title>07 — rusty hinge screw</title>
+                  <ellipse class="halo" rx="40" ry="36"/>
+                  <g transform="rotate(-63) scale(1.03)">
+                    <use href="#wood-screw"/>
+                    <path d="m-7-28 4 1M-3-16l3 2M3-8v4M-2 9l2 3" stroke="#754828" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <rect class="hit" x="-39" y="-34" width="78" height="68" rx="16"/>
+                  <g class="tag" transform="translate(-22 26)">
+                    <use href="#tag-box"/><text y=".5">07</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="08" transform="translate(211 335)" style="--metal:#a7b5a7;--shadow:#536759;--edge:#d0d9c1">
+                  <title>08 — hex bolt, not technically a screw, grandfathered in</title>
+                  <ellipse class="halo" rx="37" ry="39"/>
+                  <g transform="rotate(19) scale(1.05)">
+                    <use href="#hex-bolt"/>
+                  </g>
+                  <rect class="hit" x="-35" y="-37" width="70" height="74" rx="16"/>
+                  <g class="tag" transform="translate(24 27)">
+                    <use href="#tag-box"/><text y=".5">08</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="09" transform="translate(302 341)" style="--metal:#b7c0b0;--shadow:#526e61;--edge:#d9e6cf">
+                  <title>09 — tiny silver screw</title>
+                  <ellipse class="halo" rx="35" ry="32"/>
+                  <g transform="rotate(48) scale(.77)">
+                    <use href="#short-screw"/>
+                  </g>
+                  <rect class="hit" x="-34" y="-31" width="68" height="62" rx="16"/>
+                  <g class="tag" transform="translate(20 23)">
+                    <use href="#tag-box"/><text y=".5">09</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="10" transform="translate(120 416)" style="--metal:#acaa94;--shadow:#6c6b55;--edge:#d5d0ae">
+                  <title>10 — screw with paint on it</title>
+                  <ellipse class="halo" rx="40" ry="37"/>
+                  <g transform="rotate(32) scale(1.07)">
+                    <use href="#wood-screw"/>
+                    <path d="M-12-31Q-5-36 8-32L11-28 6-24 2-25-1-21-5-24-8-23Z" fill="#c8c9ad" opacity=".9"/>
+                    <path d="M-5-30 5-28" stroke="#727c67" stroke-width="1.2"/>
+                  </g>
+                  <rect class="hit" x="-38" y="-35" width="76" height="70" rx="16"/>
+                  <g class="tag" transform="translate(24 26)">
+                    <use href="#tag-box"/><text y=".5">10</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="11" transform="translate(212 412)" style="--metal:#9aab99;--shadow:#526654;--edge:#c5d3b9">
+                  <title>11 — self-tapping screw</title>
+                  <ellipse class="halo" rx="39" ry="34"/>
+                  <g transform="rotate(-66) scale(1.03)">
+                    <use href="#wood-screw"/>
+                  </g>
+                  <rect class="hit" x="-38" y="-33" width="76" height="66" rx="16"/>
+                  <g class="tag" transform="translate(-23 25)">
+                    <use href="#tag-box"/><text y=".5">11</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="12" transform="translate(301 418)" style="--metal:#c0ad7a;--shadow:#756441;--edge:#e1cd96">
+                  <title>12 — decorative brass screw</title>
+                  <ellipse class="halo" rx="36" ry="35"/>
+                  <g transform="rotate(-18) scale(1.16)">
+                    <use href="#short-screw"/>
+                  </g>
+                  <rect class="hit" x="-35" y="-34" width="70" height="68" rx="16"/>
+                  <g class="tag" transform="translate(23 25)">
+                    <use href="#tag-box"/><text y=".5">12</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="13" transform="translate(158 483)" style="--metal:#a9a996;--shadow:#595f4f;--edge:#d6d6b4">
+                  <title>13 — blunt-ended screw</title>
+                  <ellipse class="halo" rx="43" ry="31"/>
+                  <g transform="rotate(76) scale(1.01)">
+                    <use href="#machine-screw"/>
+                  </g>
+                  <rect class="hit" x="-42" y="-29" width="84" height="58" rx="16"/>
+                  <g class="tag" transform="translate(-29 -20)">
+                    <use href="#tag-box"/><text y=".5">13</text>
+                  </g>
+                </g>
+
+                <g class="piece" data-ref="14" transform="translate(259 481)" style="--metal:#a6b3a0;--shadow:#536351;--edge:#cbd9ba">
+                  <title>14 — the one we were looking for</title>
+                  <ellipse class="halo" rx="44" ry="31"/>
+                  <g transform="rotate(-72) scale(1.05)">
+                    <use href="#wood-screw"/>
+                  </g>
+                  <rect class="hit" x="-42" y="-29" width="84" height="58" rx="16"/>
+                  <g class="tag" transform="translate(28 -20)">
+                    <use href="#tag-box"/><text y=".5">14</text>
+                  </g>
+                </g>
+              </g>
+
+              <!-- the front surface catches the light -->
+              <g class="glass-detail">
+                <path d="M104 77V98Q104 110 85 119Q55 132 54 164L51 472Q51 512 77 523Q104 535 210 535Q316 535 343 523Q369 512 369 472L366 164Q365 132 335 119Q316 110 316 98V77Z" fill="none" stroke="url(#glass-edge)" stroke-width="1.7"/>
+                <path d="M102 112Q65 130 65 161L62 437" fill="none" stroke="#b4d4b5" stroke-width="4" opacity=".2" stroke-linecap="round"/>
+                <path d="M108 113Q78 131 76 151L73 249" fill="none" stroke="#c7dfbf" stroke-width="6" opacity=".12" stroke-linecap="round"/>
+                <path d="M72 264 70 359M69 375 68 403" fill="none" stroke="#c7dfbf" stroke-width="3" opacity=".14" stroke-linecap="round"/>
+                <path d="M338 128Q356 143 357 164L360 466" fill="none" stroke="#b9ceb0" stroke-width="2" opacity=".28" stroke-linecap="round"/>
+                <path d="M346 163 349 287M350 302 351 392" fill="none" stroke="#b9ceb0" stroke-width="5" opacity=".07" stroke-linecap="round"/>
+                <path d="M57 484Q55 512 87 520Q130 529 209 529Q298 529 335 520Q363 513 363 486" fill="none" stroke="#9dbb9b" stroke-width="2" opacity=".4"/>
+                <path d="M89 513Q117 521 183 522M244 522Q309 521 330 514" fill="none" stroke="#bed4b5" stroke-width="1.2" opacity=".38"/>
+                <path d="M103 82V100Q210 115 317 100V82Z" fill="#699077" fill-opacity=".13" stroke="#6b8a70" stroke-width="1"/>
+                <path d="M104 91Q210 105 316 91M104 99Q210 113 316 99" fill="none" stroke="#90ad8d" stroke-width="1.1" opacity=".55"/>
+                <path d="M112 107Q210 121 308 107" fill="none" stroke="#435d49" stroke-width="2"/>
+
+                <!-- ribbed lid -->
+                <path d="M90 48Q92 35 210 34Q328 35 330 48L332 82Q330 94 210 96Q90 94 88 82Z" fill="url(#lid)" stroke="#263d2e" stroke-width="2"/>
+                <path d="M89 53Q210 68 331 53L332 80Q210 94 88 80Z" fill="url(#ribs)"/>
+                <ellipse cx="210" cy="47" rx="120" ry="15" fill="url(#lid-top)" stroke="#95a48a" stroke-width="1.1"/>
+                <ellipse cx="210" cy="46" rx="108" ry="10.5" fill="none" stroke="#334b3a" stroke-width="1.3"/>
+                <ellipse cx="210" cy="45" rx="105" ry="9" fill="none" stroke="#aab59a" stroke-width=".7" opacity=".55"/>
+                <path d="M90 54Q210 72 330 54M88 79Q210 96 332 79" fill="none" stroke="#c1caaf" stroke-width="1.15" opacity=".55"/>
+                <path d="M89 84Q210 102 331 84" fill="none" stroke="#243b2a" stroke-width="2.6"/>
+                <path d="M95 86Q210 101 325 86" fill="none" stroke="#91a48b" stroke-width=".8"/>
+                <path d="M108 43Q136 36 202 36M108 55Q139 60 182 61" stroke="#d4d8b8" stroke-width="1.4" fill="none" opacity=".45" stroke-linecap="round"/>
+                <path d="m275 55 7-4m-5 6 7-4m-144 20 5-4" stroke="#343f31" stroke-width="1.1" opacity=".7"/>
+
+                <!-- former jam label, applied to lid -->
+                <g transform="translate(209 72) rotate(-1.5)">
+                  <path d="M-48-10-34-11 4-9 27-10 48-8 46 8 27 10-15 9-49 8Z" fill="#b5b08a" stroke="#6b7051" stroke-width=".8"/>
+                  <path d="M-48-10-34-11 4-9 27-10 48-8 46 8 27 10-15 9-49 8Z" fill="url(#paper)"/>
+                  <text x="0" y="3.5" text-anchor="middle" font-family="monospace" font-size="10" letter-spacing="2" fill="#303d2e">screws</text>
+                  <path d="m-39 5 4-1M34-5l5 1" stroke="#777454" stroke-width=".6"/>
+                </g>
+              </g>
+
+              <g aria-hidden="true" font-family="monospace" font-size="9" fill="#708975">
+                <text x="210" y="560" text-anchor="middle" letter-spacing="1">fig. 1 — jar, closed</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>
+            <span class="fig">fig. 1.</span> former apricot jam jar, 454 g. lid still fits.
+            one representative specimen shown per reference.
+          </figcaption>
+        </figure>
+
+        <div class="selection-box" id="selection-box">
+          <div class="selection-top">
+            <span class="selection-label">inspection / selected item</span>
+            <button type="button" id="clear" hidden>clear selection</button>
+          </div>
+          <p id="selection" role="status" aria-live="polite" aria-atomic="true">select a screw or an inventory entry to inspect it.</p>
+        </div>
+        <noscript>
+          <p class="table-note">match the numbered specimens to the references in the register.</p>
+        </noscript>
+      </section>
+
+      <section class="inventory" aria-labelledby="inventory-title">
+        <div class="section-head">
+          <h2 id="inventory-title"><span class="section-number">02.</span>inventory</h2>
+          <span class="section-note">14 references / 26 pieces</span>
+        </div>
+
+        <div class="table-wrap">
+          <table id="register">
+            <caption class="sr-only">register of screws, grouped by reference, including quantity, suspected origin and status</caption>
+            <colgroup>
+              <col class="ref-col">
+              <col class="description-col">
+              <col class="origin-col">
+              <col class="status-col">
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">ref</th>
+                <th scope="col">description</th>
+                <th scope="col">suspected origin</th>
+                <th scope="col">status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-ref="01">
+                <td class="ref">01</td>
+                <td><span class="name">brass woodscrew</span> <span class="qty">× 3</span></td>
+                <td>the good drawer, before it became the bad drawer</td>
+                <td>retained</td>
+              </tr>
+              <tr data-ref="02">
+                <td class="ref">02</td>
+                <td><span class="name">machine screw, m4</span> <span class="qty">× 2</span></td>
+                <td>desk fan, now oscillating manually</td>
+                <td>unclaimed</td>
+              </tr>
+              <tr data-ref="03">
+                <td class="ref">03</td>
+                <td><span class="name">short black screw</span> <span class="qty">× 1</span></td>
+                <td>underside of something expensive</td>
+                <td><span class="status-warn">concerning</span></td>
+              </tr>
+              <tr data-ref="04">
+                <td class="ref">04</td>
+                <td><span class="name">long countersunk screw</span> <span class="qty">× 2</span></td>
+                <td>shelf removed in 2011, wall still considering it</td>
+                <td>serviceable</td>
+              </tr>
+              <tr data-ref="05">
+                <td class="ref">05</td>
+                <td><span class="name">flat-pack screw</span> <span class="qty">× 4</span></td>
+                <td>bookcase. instructions specified three.</td>
+                <td>surplus</td>
+              </tr>
+              <tr data-ref="06">
+                <td class="ref">06</td>
+                <td><span class="name">unusually clean screw</span> <span class="qty">× 1</span></td>
+                <td>no dust, no paint, no credible explanation</td>
+                <td><span class="status-warn">suspicious</span></td>
+              </tr>
+              <tr data-ref="07">
+                <td class="ref">07</td>
+                <td><span class="name">rusty hinge screw</span> <span class="qty">× 2</span></td>
+                <td>garden gate, north-facing argument</td>
+                <td>resting</td>
+              </tr>
+              <tr data-ref="08">
+                <td class="ref">08</td>
+                <td><span class="name">hex bolt*</span> <span class="qty">× 1</span></td>
+                <td>bicycle belonging to a previous household</td>
+                <td>grandfathered in</td>
+              </tr>
+              <tr data-ref="09">
+                <td class="ref">09</td>
+                <td><span class="name">tiny silver screw</span> <span class="qty">× 3</span></td>
+                <td>spectacles, calculator, or both</td>
+                <td>easily lost</td>
+              </tr>
+              <tr data-ref="10">
+                <td class="ref">10</td>
+                <td><span class="name">screw with paint on it</span> <span class="qty">× 1</span></td>
+                <td>hallway, during its brief cream period</td>
+                <td>dated</td>
+              </tr>
+              <tr data-ref="11">
+                <td class="ref">11</td>
+                <td><span class="name">self-tapping screw</span> <span class="qty">× 2</span></td>
+                <td>metal cabinet that no longer closes quietly</td>
+                <td>independent</td>
+              </tr>
+              <tr data-ref="12">
+                <td class="ref">12</td>
+                <td><span class="name">decorative brass screw</span> <span class="qty">× 1</span></td>
+                <td>door number 6, or possibly 9</td>
+                <td>ambiguous</td>
+              </tr>
+              <tr data-ref="13">
+                <td class="ref">13</td>
+                <td><span class="name">blunt-ended screw</span> <span class="qty">× 2</span></td>
+                <td>found together in a small envelope marked “other”</td>
+                <td>paired</td>
+              </tr>
+              <tr data-ref="14">
+                <td class="ref">14</td>
+                <td><span class="name">the one we were looking for</span> <span class="qty">× 1</span></td>
+                <td>bottom of jar, after buying a replacement</td>
+                <td><span class="status-warn">located</span></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2">end of register</td>
+                <td colspan="2">26 pieces observed</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="table-note">* not technically a screw. grandfathered in on the basis of length of residence.</p>
+      </section>
+    </div>
+
+    <aside class="memo" aria-labelledby="memo-title">
+      <h2 id="memo-title">03. discrepancy note</h2>
+      <p>the jar was declared to contain 23 screws. on inspection it contained 26 pieces. a second count also produced 26. the lid was replaced before the figure could increase further. no further action.</p>
+    </aside>
+  </main>
+
+  <footer>
+    <nav aria-label="other records">
+      <span>other records</span>
+      <a href="headlights.html">headlights <span aria-hidden="true">↗</span></a>
+      <a href="afterglow.html">afterglow <span aria-hidden="true">↗</span></a>
+    </nav>
+    <span class="end">dlh–04 / end of file.</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const rows = Array.from(document.querySelectorAll("#register tbody tr"));
+  const pieces = Array.from(document.querySelectorAll(".jar .piece"));
+  const selection = document.getElementById("selection");
+  const box = document.getElementById("selection-box");
+  const clear = document.getElementById("clear");
+  const entries = new Map();
+  let current = null;
+  let lastControl = null;
+
+  const clean = element => element.textContent.trim().replace(/\s+/g, " ");
+
+  rows.forEach(row => {
+    const ref = row.dataset.ref;
+    const piece = pieces.find(item => item.dataset.ref === ref);
+    if (!piece) return;
+
+    const cell = row.querySelector(".ref");
+    const name = clean(row.querySelector(".name"));
+    const quantity = clean(row.querySelector(".qty")).replace("×", "").trim();
+    const origin = clean(row.cells[2]);
+    const status = clean(row.cells[3]);
+    const label = `reference ${ref}, ${name.replace("*", "")}, ${quantity} ${
+      quantity === "1" ? "piece" : "pieces"
+    }, ${status}`;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = ref;
+    button.setAttribute("aria-label", `inspect ${label}`);
+    button.setAttribute("aria-pressed", "false");
+    button.id = `reference-${ref}`;
+    cell.replaceChildren(button);
+
+    piece.setAttribute("role", "button");
+    piece.setAttribute("tabindex", "0");
+    piece.setAttribute("aria-label", `inspect ${label}`);
+    piece.setAttribute("aria-pressed", "false");
+    piece.id = `specimen-${ref}`;
+
+    entries.set(ref, {
+      ref, row, piece, button, name, quantity, origin, status
+    });
+
+    row.addEventListener("click", event => {
+      if (event.target.closest("a")) return;
+      if (window.getSelection && window.getSelection().toString().trim()) return;
+      select(ref, button);
+    });
+
+    piece.addEventListener("click", () => select(ref, piece));
+
+    piece.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        if (!event.repeat) select(ref, piece);
+      }
+    });
+
+    [button, piece].forEach(control => {
+      control.addEventListener("keydown", event => {
+        if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+        const list = Array.from(entries.values());
+        const index = list.findIndex(entry => entry.ref === ref);
+        let next = index;
+        if (event.key === "ArrowDown") next = Math.min(index + 1, list.length - 1);
+        if (event.key === "ArrowUp") next = Math.max(index - 1, 0);
+        if (event.key === "Home") next = 0;
+        if (event.key === "End") next = list.length - 1;
+
+        event.preventDefault();
+        const target = control === piece ? list[next].piece : list[next].button;
+        target.focus();
+      });
+    });
+  });
+
+  function select(ref, control) {
+    const entry = entries.get(ref);
+    if (!entry) return;
+
+    lastControl = control;
+    current = ref;
+
+    entries.forEach(item => {
+      const active = item.ref === ref;
+      item.row.classList.toggle("is-selected", active);
+      item.piece.classList.toggle("is-selected", active);
+      item.button.setAttribute("aria-pressed", String(active));
+      item.piece.setAttribute("aria-pressed", String(active));
+    });
+
+    box.classList.add("has-selection");
+    clear.hidden = false;
+
+    const origin = entry.origin.replace(/[.]$/, "");
+    selection.textContent =
+      `${ref} — ${entry.name.replace("*", "")} × ${entry.quantity}. ` +
+      `${origin}. status: ${entry.status}.`;
+  }
+
+  function reset(restoreFocus = false) {
+    if (current === null) return;
+
+    entries.forEach(item => {
+      item.row.classList.remove("is-selected");
+      item.piece.classList.remove("is-selected");
+      item.button.setAttribute("aria-pressed", "false");
+      item.piece.setAttribute("aria-pressed", "false");
+    });
+
+    current = null;
+    box.classList.remove("has-selection");
+    selection.textContent = "selection cleared. select a screw or an inventory entry to inspect it.";
+
+    if (restoreFocus && lastControl) lastControl.focus();
+    clear.hidden = true;
+  }
+
+  clear.addEventListener("click", () => reset(true));
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && current !== null) {
+      event.preventDefault();
+      reset(document.activeElement === clear);
+    }
+  });
+
+  document.documentElement.classList.add("js");
+})();
+</script>
+</body>
+</html>
