@@ -1,0 +1,1007 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#080e0b">
+  <meta name="description" content="ten small notes on the unnecessarily interesting business of putting headlights on cars.">
+  <title>headlight oddity log</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ground: #080e0b;
+      --surface: #0e1712;
+      --ink: #d5dfd6;
+      --muted: #99ad9f;
+      --amber: #f3b75d;
+      --rule: #293a30;
+      --focus: #f3b75d;
+      --selection: #543c1e;
+      --selection-ink: #fff1d6;
+      --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    :root[data-light="on"] {
+      color-scheme: light;
+      --ground: #f2ede0;
+      --surface: #eae4d4;
+      --ink: #202e25;
+      --muted: #526457;
+      --amber: #874807;
+      --rule: #c6c7b5;
+      --focus: #874807;
+      --selection: #f3b75d;
+      --selection-ink: #202e25;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 1.5rem;
+      background: var(--ground);
+    }
+
+    body {
+      margin: 0;
+      background: var(--ground);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    ::selection {
+      background: var(--selection);
+      color: var(--selection-ink);
+    }
+
+    a {
+      color: var(--amber);
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.22em;
+    }
+
+    a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 5px;
+      border-radius: 2px;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    .skip {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      z-index: 10;
+      padding: 0.6rem 1rem;
+      background: var(--amber);
+      color: var(--ground);
+      font-family: var(--mono);
+      transform: translateY(-180%);
+    }
+
+    .skip:focus {
+      transform: translateY(0);
+    }
+
+    .page {
+      width: min(68ch, calc(100% - 2.5rem));
+      margin-inline: auto;
+    }
+
+    .utility,
+    .eyebrow,
+    .index-heading,
+    .entry-number,
+    .fields dt,
+    .entry-foot,
+    .footer,
+    .switch {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+    }
+
+    .utility {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      padding-block: 1.4rem;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .utility > a,
+    .entry-foot a,
+    .footer a {
+      color: var(--muted);
+    }
+
+    .utility > a:hover,
+    .entry-foot a:hover,
+    .footer a:hover {
+      color: var(--amber);
+    }
+
+    .switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      min-height: 2.75rem;
+      padding: 0.45rem 0.75rem;
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .switch:hover {
+      border-color: var(--amber);
+    }
+
+    .switch-indicator {
+      width: 0.6rem;
+      height: 0.6rem;
+      flex-shrink: 0;
+      border: 1px solid var(--muted);
+      border-radius: 50%;
+    }
+
+    .switch[aria-pressed="true"] .switch-indicator {
+      background: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px var(--surface), 0 0 0 4px var(--amber);
+    }
+
+    .switch-state {
+      color: var(--amber);
+    }
+
+    .masthead {
+      padding-block: clamp(3.5rem, 10vw, 6rem) 3rem;
+    }
+
+    .eyebrow,
+    .index-heading {
+      margin: 0;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      font-weight: 400;
+    }
+
+    .lamp-mark {
+      display: block;
+      width: 9.5rem;
+      max-width: 100%;
+      height: auto;
+      margin-bottom: 2rem;
+      color: var(--amber);
+    }
+
+    h1,
+    h2,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-block: 0.65rem 1.4rem;
+      max-width: 13ch;
+      font-size: clamp(2.6rem, 9vw, 4.6rem);
+      font-weight: 650;
+      line-height: 1.03;
+      letter-spacing: -0.065em;
+      text-wrap: balance;
+    }
+
+    .intro {
+      max-width: 48ch;
+      margin-bottom: 0;
+      color: var(--ink);
+      font-size: 1.2em;
+      line-height: 1.55;
+    }
+
+    .index {
+      border-block: 1px solid var(--rule);
+      padding-block: 1.4rem 1.1rem;
+    }
+
+    .index-heading {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .index ol {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .index a {
+      display: grid;
+      grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: 0.3rem;
+      padding-block: 0.42rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .index a:hover .index-title,
+    .index a:focus-visible .index-title {
+      color: var(--amber);
+      text-decoration: underline;
+      text-underline-offset: 0.22em;
+    }
+
+    .index-no,
+    .index-arrow {
+      font-family: var(--mono);
+      font-size: 0.8125rem;
+    }
+
+    .index-no {
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .index-arrow {
+      color: var(--muted);
+    }
+
+    .log {
+      padding-top: 0.75rem;
+    }
+
+    .entry {
+      border-bottom: 1px solid var(--rule);
+      padding-block: clamp(3rem, 8vw, 4.6rem) 2.7rem;
+    }
+
+    .entry:target .entry-number::before {
+      content: "→ ";
+      color: var(--amber);
+    }
+
+    .entry-head {
+      margin-bottom: 1.5rem;
+    }
+
+    .entry-number {
+      display: flex;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      letter-spacing: 0.04em;
+      color: var(--amber);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .entry-number::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      align-self: center;
+      margin-left: 0.45rem;
+      background: var(--rule);
+    }
+
+    .entry h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.65rem, 5vw, 2.05rem);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.035em;
+      text-wrap: balance;
+    }
+
+    .entry h2 a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .entry h2 a:hover {
+      color: var(--amber);
+    }
+
+    .permalink {
+      display: inline-block;
+      margin-left: 0.22em;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 0.6em;
+      font-weight: 400;
+      vertical-align: 0.15em;
+    }
+
+    .entry h2 a:hover .permalink {
+      color: var(--amber);
+    }
+
+    .fields {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: 0.4rem 1.2rem;
+      margin: 0 0 1.65rem;
+      padding: 1rem 1.1rem;
+      border-left: 2px solid var(--amber);
+      background: var(--surface);
+    }
+
+    .fields dt {
+      padding-top: 0.09rem;
+      color: var(--muted);
+    }
+
+    .fields dd {
+      margin: 0;
+      color: var(--ink);
+      font-size: 0.94em;
+    }
+
+    .entry p {
+      margin-bottom: 1.15em;
+    }
+
+    .entry p:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .entry-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+
+    .footer {
+      padding-block: 2.5rem 4.5rem;
+      color: var(--muted);
+    }
+
+    .footer p {
+      margin-bottom: 1.4rem;
+    }
+
+    .footer nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.7rem 1.8rem;
+    }
+
+    .footer .end-mark {
+      color: var(--amber);
+    }
+
+    @media (max-width: 420px) {
+      .page {
+        width: calc(100% - 2rem);
+      }
+
+      .fields {
+        grid-template-columns: 1fr;
+        gap: 0.15rem;
+        padding-inline: 0.9rem;
+      }
+
+      .fields dd + dt {
+        margin-top: 0.6rem;
+      }
+
+      .index a {
+        grid-template-columns: 2.1rem minmax(0, 1fr) auto;
+      }
+
+      .utility {
+        gap: 0.6rem;
+      }
+
+      .switch {
+        padding-inline: 0.6rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+
+    @media print {
+      :root,
+      :root[data-light="on"] {
+        color-scheme: light;
+        --ground: #fff;
+        --surface: #f5f5f5;
+        --ink: #111;
+        --muted: #444;
+        --amber: #593500;
+        --rule: #bbb;
+      }
+
+      body {
+        font-size: 11pt;
+      }
+
+      .page {
+        width: 100%;
+      }
+
+      .utility,
+      .skip,
+      .entry-foot,
+      .permalink,
+      .index-arrow,
+      .lamp-mark {
+        display: none !important;
+      }
+
+      .masthead,
+      .entry {
+        padding-block: 1.5rem;
+      }
+
+      .entry-head,
+      .fields {
+        break-after: avoid;
+      }
+
+      .fields {
+        break-inside: avoid;
+      }
+
+      p {
+        orphans: 3;
+        widows: 3;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">skip to the log</a>
+
+  <div class="page">
+    <header id="top">
+      <div class="utility">
+        <a href="/">← back to the garage</a>
+
+        <button
+          class="switch"
+          id="reading-light"
+          type="button"
+          aria-pressed="false"
+          aria-label="reading light"
+          hidden
+        >
+          <span class="switch-indicator" aria-hidden="true"></span>
+          <span>reading light</span>
+          <span class="switch-state" aria-hidden="true">off</span>
+        </button>
+      </div>
+
+      <div class="masthead">
+        <svg
+          class="lamp-mark"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 190 64"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <path d="M6 47h178M14 47l7-10h49l7 10"/>
+          <path d="M24 37l5-22h32l6 22"/>
+          <rect x="31" y="18" width="28" height="16" rx="4"/>
+          <path d="M36 21v10m5-10v10m5-10v10m5-10v10m5-10v10" opacity=".5"/>
+          <path d="M110 47l7-5h49l9 5M119 42l7-3h32l7 3"/>
+          <path d="M81 47h26M8 53h174" opacity=".45"/>
+          <path d="M45 8V3M25 12l-4-4M65 12l4-4"/>
+          <path d="M34 58h22m76 0h22" opacity=".5"/>
+        </svg>
+
+        <p class="eyebrow">garage notes / electrical / 10 entries</p>
+        <h1>headlight oddity log</h1>
+        <p class="intro">there are several perfectly reasonable ways to put headlights on a car. these are some of the other ones.</p>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <nav class="index" id="index" aria-labelledby="index-title">
+        <h2 class="index-heading" id="index-title">
+          <span>anchored index</span>
+          <span>01 — 10</span>
+        </h2>
+        <ol>
+          <li>
+            <a href="#miata-wink">
+              <span class="index-no">01</span>
+              <span class="index-title">the miata wink</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#why-pop-ups-vanished">
+              <span class="index-no">02</span>
+              <span class="index-title">why pop-ups vanished</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#bmw-e31">
+              <span class="index-no">03</span>
+              <span class="index-title">the bmw e31 cleaning handshake</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#sleepy-eye">
+              <span class="index-no">04</span>
+              <span class="index-title">the sleepy-eye mod</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#riviera-clamshell">
+              <span class="index-no">05</span>
+              <span class="index-title">the 1965 riviera clamshell</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#montreal-louvers">
+              <span class="index-no">06</span>
+              <span class="index-title">the alfa montreal louvers</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#daytona-nose">
+              <span class="index-no">07</span>
+              <span class="index-title">the daytona changes its nose</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#miura-eyelashes">
+              <span class="index-no">08</span>
+              <span class="index-title">the miura eyelashes</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#nsx">
+              <span class="index-no">09</span>
+              <span class="index-title">the honda nsx, na1 to na2</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+          <li>
+            <a href="#mr2-aw11">
+              <span class="index-no">10</span>
+              <span class="index-title">the mr2 aw11</span>
+              <span class="index-arrow" aria-hidden="true">↘</span>
+            </a>
+          </li>
+        </ol>
+      </nav>
+
+      <div class="log">
+        <article class="entry" id="miata-wink" aria-labelledby="title-01">
+          <header class="entry-head">
+            <div class="entry-number">entry 01</div>
+            <h2 id="title-01">
+              <a href="#miata-wink">the miata wink<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>two electric retractors, a pair of linkages and an opportunity for mischief</dd>
+            <dt>period</dt>
+            <dd>1989–1997, first-generation mx-5 / miata</dd>
+          </dl>
+
+          <p>the first miata came with a button on the centre of the dashboard for raising the headlights without necessarily turning them on. this is quite useful if you want to clean them. it is also quite useful if another miata is approaching.</p>
+
+          <p>each side has its own electric motor and linkage. under ordinary circumstances the two sides receive instructions together, travel to their respective stops and make a very convincing attempt at being one mechanism. they are not one mechanism.</p>
+
+          <p>this distinction is the entire basis of the wink. give the two sides separate control and the car can raise one lamp while leaving the other tucked away. aftermarket controllers have been built specifically to do this, occasionally with rather elaborate ideas about timing.</p>
+
+          <p>there are also accounts of getting a wink out of an otherwise standard car by operating the switch at just the right moment. results seem to depend on the car, its wiring and possibly the accumulated wear in thirty years of little electric motors. i wouldn't promise it.</p>
+
+          <p>a miata with one permanently raised headlight is not necessarily being friendly. it may be asking for a relay.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#miata-wink" aria-label="permanent link to entry 01">#01 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="why-pop-ups-vanished" aria-labelledby="title-02">
+          <header class="entry-head">
+            <div class="entry-number">entry 02</div>
+            <h2 id="title-02">
+              <a href="#why-pop-ups-vanished">why pop-ups vanished<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>a useful packaging solution gradually runs out of reasons to exist</dd>
+            <dt>period</dt>
+            <dd>particularly the 1980s through the early 2000s</dd>
+          </dl>
+
+          <p>the short version usually involves somebody banning pop-up headlights. the longer version involves a number of departments independently deciding they could do without them.</p>
+
+          <p>for a long time a designer wanting a very low nose had to accommodate fairly large lamps at a legally acceptable height. in the united states, prescribed sealed-beam formats also limited the shapes available. putting the lamps away when they weren't needed solved a surprisingly useful collection of problems.</p>
+
+          <p>then replaceable-bulb composite lamps became permissible in the american market. reflectors improved. projectors got smaller. the lamp could be shaped to suit the car rather than the other way round.</p>
+
+          <p>meanwhile the retractable arrangement still needed motors, brackets, wiring, clearance, adjustment and somebody prepared to explain why the left one had frozen shut. raised lamps disturbed the airflow. pedestrian protection requirements made hard, projecting structures a less attractive proposition in several markets.</p>
+
+          <p>none of this amounts to a single worldwide prohibition. the exact balance varied by manufacturer and country. by 2004 the c5 corvette and the lotus esprit were finishing production, taking two of the last familiar examples with them.</p>
+
+          <p>the fixed headlight had become the clever solution. disappointing, but quite difficult to argue with on a purchasing spreadsheet.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#why-pop-ups-vanished" aria-label="permanent link to entry 02">#02 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="bmw-e31" aria-labelledby="title-03">
+          <header class="entry-head">
+            <div class="entry-number">entry 03</div>
+            <h2 id="title-03">
+              <a href="#bmw-e31">the bmw e31 cleaning handshake<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>electrically retractable lamp assemblies and, where fitted, a headlamp cleaning system</dd>
+            <dt>period</dt>
+            <dd>1989–1999, first-generation bmw 8 series</dd>
+          </dl>
+
+          <p>the e31 has a particularly neat way of looking as though it has no headlights. the narrow fixed lights in the nose do some of the smaller jobs. the substantial business of illuminating the road lives upstairs, in two electrically operated pods.</p>
+
+          <p>this presents a small administrative problem when the car is equipped to wash its own headlamps. the lenses have to be available to receive the washing. somewhere in the proceedings the lighting equipment and the cleaning equipment need to agree about what is happening.</p>
+
+          <p>i call this the cleaning handshake. it is a description, not a bmw engineering term.</p>
+
+          <p>there is a more entertaining version of the story in enthusiast circulation involving a particular control flag, a very specific sequence of commands and the possibility of persuading the lamps to perform an unintended little routine. accounts differ on what the flag does and which cars are supposed to have it.</p>
+
+          <p>i haven't established a factory description that settles that part, so the flag stays in the folklore drawer. nor would i assume every market received identical equipment or control logic.</p>
+
+          <p>what is quite real is the amount of coordination required to put a little soapy water on a piece of glass that the car has deliberately hidden.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#bmw-e31" aria-label="permanent link to entry 03">#03 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="sleepy-eye" aria-labelledby="title-04">
+          <header class="entry-head">
+            <div class="entry-number">entry 04</div>
+            <h2 id="title-04">
+              <a href="#sleepy-eye">the sleepy-eye mod<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>deliberately stopping a retractable headlamp assembly partway through its travel</dd>
+            <dt>period</dt>
+            <dd>especially the 1990s and 2000s; still seen on older cars</dd>
+          </dl>
+
+          <p>a fully raised pop-up headlight looks alert. a fully lowered one looks tidy. somewhere between the two is a car that appears to have been told about an early meeting.</p>
+
+          <p>the sleepy-eye modification makes use of that middle position. it became particularly associated with japanese sports cars, including the nissan 180sx and its relatives, although there is no shortage of other suitable machinery.</p>
+
+          <p>an ordinary electric retractor is interested in completing its journey. its switching arrangement is generally designed around two useful destinations. the modification introduces a means of interrupting or controlling that journey, sometimes through an aftermarket electronic controller. more elaborate versions let the owner choose how much of the lamp is showing.</p>
+
+          <p>the important distinction is between a pleasing position for a parked car and a useful position for a headlight. on many designs the lamp tilts with the pod. halfway up can mean pointing the beam somewhere quite different from the place the manufacturer had in mind. the lid may obscure part of it as well.</p>
+
+          <p>there are purpose-built low-profile conversions that address the optics differently. those deserve their own drawer.</p>
+
+          <p>the ordinary sleepy-eye arrangement is principally an expression. it is not an alternative headlight adjustment specification.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#sleepy-eye" aria-label="permanent link to entry 04">#04 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="riviera-clamshell" aria-labelledby="title-05">
+          <header class="entry-head">
+            <div class="entry-number">entry 05</div>
+            <h2 id="title-05">
+              <a href="#riviera-clamshell">the 1965 riviera clamshell<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>fixed, vertically stacked lamps behind electrically operated split doors</dd>
+            <dt>period</dt>
+            <dd>1965 model year, first-generation buick riviera</dd>
+          </dl>
+
+          <p>buick arrived at the question from the other direction. rather than move the headlights out of sight, it left them exactly where they were and employed a small arrangement of doors to deny their existence.</p>
+
+          <p>on the 1965 riviera the lamps are stacked vertically at the outer ends of the front end. with the lights off, ribbed covers continue the treatment of the surrounding brightwork. switch them on and the upper and lower sections part company, exposing the two round lamps on each side.</p>
+
+          <p>the movement is the good bit. it isn't the straightforward rotation of a rectangular panel. the covers open like a pair of little metal jaws. an electric drive and mechanical linkage are responsible for getting everything out of the way together.</p>
+
+          <p>the earlier 1963 and 1964 rivieras had their headlights out in the open, set into the grille. the concealed treatment finally appeared for the last year of that first body style. accounts of the development delays vary in detail, but the distinction between the production cars is easy enough to see.</p>
+
+          <p>there is a certain confidence in giving a car four perfectly conventional headlights and then designing a small theatre around the opening of the curtains.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#riviera-clamshell" aria-label="permanent link to entry 05">#05 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="montreal-louvers" aria-labelledby="title-06">
+          <header class="entry-head">
+            <div class="entry-number">entry 06</div>
+            <h2 id="title-06">
+              <a href="#montreal-louvers">the alfa montreal louvers<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>vacuum-operated slatted covers over four fixed round headlights</dd>
+            <dt>period</dt>
+            <dd>1970–1977, alfa romeo montreal</dd>
+          </dl>
+
+          <p>the montreal seems to have been designed by somebody who liked concealed headlights but also quite liked looking at headlights. the compromise was to cover approximately the interesting half.</p>
+
+          <p>each pair of round lamps sits behind a slatted panel that gives the front of the car its rather measured expression. the lamps themselves remain fixed. when the headlights are needed the panels withdraw downwards, clearing the lenses and making the alfa look considerably more awake.</p>
+
+          <p>the original arrangement uses vacuum actuation. this introduces hoses, valves and diaphragms into a conversation that might otherwise have been confined to bulbs and switches. after several decades the condition of a small piece of rubber can have a noticeable effect on the car's facial symmetry.</p>
+
+          <p>some surviving cars have been converted to alternative actuation systems. it is worth establishing what is actually fitted before assuming a particular example still operates as it left the factory. old italian cars have had a long time to meet inventive owners.</p>
+
+          <p>the slats also make a useful visual connection with the other vents and openings around the body. not all of those openings have equally demanding jobs.</p>
+
+          <p>the headlight ones, at least, have to get out of the way.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#montreal-louvers" aria-label="permanent link to entry 06">#06 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="daytona-nose" aria-labelledby="title-07">
+          <header class="entry-head">
+            <div class="entry-number">entry 07</div>
+            <h2 id="title-07">
+              <a href="#daytona-nose">the daytona changes its nose<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>fixed lamps behind a clear nose panel, followed by electrically retractable pairs</dd>
+            <dt>period</dt>
+            <dd>1968–1973, ferrari 365 gtb/4; change around 1971</dd>
+          </dl>
+
+          <p>an early ferrari daytona has a long transparent strip across its nose. behind it sit four round headlights, arranged in pairs. the centre portion continues the line across the front of the car, producing the rather satisfying impression of one enormous piece of eyewear.</p>
+
+          <p>this is generally called the plexi nose. it allowed the lamps to remain fixed while preserving a clean outline. unfortunately, having a transparent cover in front of a headlight was not an arrangement that suited the american lighting rules of the time.</p>
+
+          <p>the later answer was a pair of retractable assemblies. the clear band disappeared, the painted nose became more continuous, and the lamps emerged above it when required. what had been a disagreement about an extra layer of transparent material now involved moving bodywork.</p>
+
+          <p>the change is usually placed around 1971. exact identification is a little more involved than looking at a registration year, particularly with export cars, production overlap and the subsequent attention of restorers.</p>
+
+          <p>both versions have their supporters. the early arrangement makes the front look especially wide. the later one provides the small mechanical ceremony that people now associate with a ferrari of the period.</p>
+
+          <p>either way, the engine was already quite capable of attracting attention by itself.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#daytona-nose" aria-label="permanent link to entry 07">#07 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="miura-eyelashes" aria-labelledby="title-08">
+          <header class="entry-head">
+            <div class="entry-number">entry 08</div>
+            <h2 id="title-08">
+              <a href="#miura-eyelashes">the miura eyelashes<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>exposed pivoting headlamps surrounded by decorative black fins</dd>
+            <dt>period</dt>
+            <dd>1966–1973; eyelashes mainly on the p400 and p400 s</dd>
+          </dl>
+
+          <p>the lamborghini miura has pop-up headlights, although it makes remarkably little effort to hide them. look at the car with the lights down and there they are, lying back in the front bodywork, very much available for inspection.</p>
+
+          <p>when switched on, the lamp units pivot forwards into their working position. this lets the car carry a low, gently curved nose without asking the headlights to illuminate a useful stretch of road from a reclining position.</p>
+
+          <p>around the openings on the earlier cars is a series of short black fins. these are the famous eyelashes. they frame the exposed glass and make a piece of ordinary lighting equipment look as though it has been styled down to the last individual hair.</p>
+
+          <p>the later miura sv generally did without them, gaining a cleaner surround instead. there are exceptions among individual cars, and an expensive lamborghini with half a century of history is not necessarily a reliable guide to the original parts catalogue.</p>
+
+          <p>i have seen various explanations for what the fins might contribute aerodynamically. without something more definite, i'm content to give the styling department most of the credit.</p>
+
+          <p>it is one of the few headlight arrangements that looks more extravagant when it isn't doing anything.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#miura-eyelashes" aria-label="permanent link to entry 08">#08 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="nsx" aria-labelledby="title-09">
+          <header class="entry-head">
+            <div class="entry-number">entry 09</div>
+            <h2 id="title-09">
+              <a href="#nsx">the honda nsx, na1 to na2<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>electric pop-up assemblies replaced by fixed, faired-in projector lamps</dd>
+            <dt>period</dt>
+            <dd>1990–2005; fixed headlights introduced for the 2002 model year</dd>
+          </dl>
+
+          <p>there is a convenient way of describing the first-generation nsx. call the one with pop-ups the na1 and the one with fixed headlights the na2. it works beautifully until somebody brings along an actual car.</p>
+
+          <p>the chassis codes are tied to the powertrain rather than neatly to the headlight arrangement. the 3.2-litre manual cars introduced in 1997 carried the na2 designation while retaining the familiar retractable lamps. the 3.0-litre automatic continued as an na1, including after the front-end revision.</p>
+
+          <p>so there are factory na2 cars with pop-ups and factory na1 cars without them. a modest administrative inconvenience for anyone sorting photographs.</p>
+
+          <p>the original electric mechanisms allowed a very low, uninterrupted front profile when the lights were off. the facelift introduced fixed lamps beneath shaped clear covers, along with revisions to the surrounding bodywork. the new arrangement helped the aerodynamics and removed the need to lift two substantial objects into the airflow after sunset.</p>
+
+          <p>the change also gave the car a noticeably different expression. the early nsx has a particularly good blank face with the lamps folded away. the later one looks ready to get on with the journey.</p>
+
+          <p>for identification purposes, asking whether it has pop-ups remains a perfectly good question. just don't stop there.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#nsx" aria-label="permanent link to entry 09">#09 / permanent link</a>
+          </footer>
+        </article>
+
+        <article class="entry" id="mr2-aw11" aria-labelledby="title-10">
+          <header class="entry-head">
+            <div class="entry-number">entry 10</div>
+            <h2 id="title-10">
+              <a href="#mr2-aw11">the mr2 aw11<span class="permalink" aria-hidden="true">#</span></a>
+            </h2>
+          </header>
+
+          <dl class="fields">
+            <dt>mechanism</dt>
+            <dd>twin electric retractors, rectangular lamps and a provision for leaving them raised</dd>
+            <dt>period</dt>
+            <dd>1984–1989, first-generation toyota mr2</dd>
+          </dl>
+
+          <p>the first mr2 is a particularly good place to finish because almost everything about its headlights looks like it was drawn with the same ruler as the rest of the car.</p>
+
+          <p>the lids are flat. the openings are rectangular. the lamps rise out of a short wedge of bonnet that has very little engine underneath it. the engine, having been given other accommodation behind the seats, is not involved in this particular packaging dispute.</p>
+
+          <p>each side has an electric retractor and a linkage to carry the assembly between its working and parked positions. toyota also provided a way to leave the lights raised without keeping the main beams illuminated. useful for cleaning, changing a lamp or avoiding the business of breaking an icy lid free on a cold morning.</p>
+
+          <p>the precise switch markings and lighting behaviour can differ between markets. check the controls on the car before concluding that a previous owner has added something ingenious.</p>
+
+          <p>what i like about the aw11 is how ordinary the whole operation feels. a small toyota, a couple of square lamps and a dependable little mechanical performance every time it gets dark.</p>
+
+          <p>then you park facing a shop window and discover that you need to check the headlights another three or four times.</p>
+
+          <footer class="entry-foot">
+            <a href="#index">↑ index</a>
+            <a href="#mr2-aw11" aria-label="permanent link to entry 10">#10 / permanent link</a>
+          </footer>
+        </article>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p><span class="end-mark" aria-hidden="true">●</span> end of log. lights off, please.</p>
+      <nav aria-label="more garage notes">
+        <a href="/">← back to the garage</a>
+        <a href="afterglow.html">afterglow →</a>
+        <a href="#top">↑ top</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var root = document.documentElement;
+      var button = document.getElementById("reading-light");
+      var state = button.querySelector(".switch-state");
+      var theme = document.querySelector('meta[name="theme-color"]');
+      var storageKey = "headlight-oddity-log-reading-light";
+
+      function setLight(on) {
+        root.setAttribute("data-light", on ? "on" : "off");
+        button.setAttribute("aria-pressed", String(on));
+        state.textContent = on ? "on" : "off";
+        theme.setAttribute("content", on ? "#f2ede0" : "#080e0b");
+      }
+
+      var saved = false;
+
+      try {
+        saved = window.localStorage.getItem(storageKey) === "on";
+      } catch (error) {
+        // the switch works without storage.
+      }
+
+      setLight(saved);
+      button.hidden = false;
+
+      button.addEventListener("click", function () {
+        var on = button.getAttribute("aria-pressed") !== "true";
+        setLight(on);
+
+        try {
+          window.localStorage.setItem(storageKey, on ? "on" : "off");
+        } catch (error) {
+          // this setting will last for the current visit.
+        }
+      });
+    }());
+  </script>
+</body>
+</html>
