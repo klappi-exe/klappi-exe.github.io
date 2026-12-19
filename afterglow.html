@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#060b09">
+<title>01:00 — afterglow</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #060b09;
+  --panel: #0b1310;
+  --line: #25372e;
+  --text: #e1e9dc;
+  --muted: #98ada0;
+  --green: #9dc5a6;
+  --amber: #ffb454;
+  --warn: #ff9674;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.5 system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+button, input { font: inherit; }
+button, label { -webkit-tap-highlight-color: transparent; }
+button {
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #101b16;
+  color: var(--text);
+  cursor: pointer;
+  padding: 0 16px;
+}
+button:hover:not(:disabled) { border-color: var(--green); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 4px;
+}
+.skip {
+  position: fixed;
+  left: 16px;
+  top: -100px;
+  z-index: 10;
+  padding: 14px 20px;
+  background: var(--amber);
+  color: #060b09;
+  border-radius: 5px;
+}
+.skip:focus { top: 16px; }
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.shell {
+  width: min(960px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: clamp(20px, 4vh, 48px) 0 30px;
+}
+header, .brand, .tools, .tool, .row, .readout, .legend,
+.status, .controls, .keyhelp, .measure, .foot {
+  display: flex;
+  align-items: center;
+}
+header, .row, .readout, .legend, .measure, .foot {
+  justify-content: space-between;
+}
+header { margin-bottom: 22px; gap: 12px; }
+.brand { gap: 13px; }
+.brand svg { color: var(--amber); width: 38px; }
+h1 {
+  font-weight: 500;
+  font-size: clamp(21px, 3vw, 27px);
+  letter-spacing: -.045em;
+  margin: 0;
+}
+h1 span {
+  font: 13px var(--mono);
+  color: var(--muted);
+  letter-spacing: .03em;
+  margin-right: 9px;
+}
+.tools { gap: 8px; }
+.tool {
+  justify-content: center;
+  gap: 8px;
+  font-size: 13px;
+  background: transparent;
+}
+.tool svg { width: 17px; height: 17px; }
+.tool[aria-pressed="true"] { color: var(--amber); }
+#soundOn, #resumeIcon { display: none; }
+#sound[aria-pressed="true"] #soundOn,
+#pause[aria-pressed="true"] #resumeIcon { display: block; }
+#sound[aria-pressed="true"] #soundOff,
+#pause[aria-pressed="true"] #pauseIcon { display: none; }
+.dashboard {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--panel);
+  box-shadow: 0 20px 70px #0003;
+}
+.scene {
+  isolation: isolate;
+  position: relative;
+  min-height: 320px;
+  height: clamp(330px, 43vh, 440px);
+  overflow: hidden;
+  background: #08110e;
+}
+.art {
+  position: absolute;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+}
+.hud {
+  position: absolute;
+  inset: 24px 28px auto;
+  align-items: flex-start;
+}
+.eyebrow {
+  color: var(--muted);
+  font: 12px/1.5 var(--mono);
+  letter-spacing: .06em;
+}
+.clock {
+  font: 400 clamp(30px, 4.4vw, 43px)/1.2 var(--mono);
+  letter-spacing: -.06em;
+  font-variant-numeric: tabular-nums;
+  margin-top: 3px;
+}
+.clock span { color: var(--amber); }
+.steady { text-align: right; }
+.steadyValue {
+  font: 27px/1.5 var(--mono);
+  margin-top: 2px;
+  color: var(--green);
+}
+.steadyValue small { font-size: 15px; color: var(--muted); }
+.steadyTrack {
+  width: 122px;
+  height: 4px;
+  margin-top: 5px;
+  background: #243a30;
+  border-radius: 3px;
+  overflow: hidden;
+}
+#steadyFill {
+  height: 100%;
+  width: 0;
+  background: var(--green);
+}
+.status {
+  position: absolute;
+  bottom: 19px;
+  left: 0;
+  width: 100%;
+  justify-content: center;
+  gap: 9px;
+  font: 13px var(--mono);
+  color: var(--amber);
+  text-align: center;
+  padding: 0 12px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  background: currentColor;
+  border-radius: 50%;
+  box-shadow: 0 0 10px currentColor;
+}
+.status.good { color: var(--green); }
+.status.bad { color: var(--warn); }
+.status.result { font-size: 17px; }
+.timeline {
+  height: 3px;
+  background: #203329;
+}
+#elapsed {
+  width: 0;
+  height: 100%;
+  background: var(--amber);
+}
+.gauges {
+  display: grid;
+  grid-template-columns: 1fr 1fr .85fr;
+  border-bottom: 1px solid var(--line);
+}
+.gauge {
+  min-width: 0;
+  padding: 21px 26px 20px;
+}
+.gauge + .gauge { border-left: 1px solid var(--line); }
+.readout { gap: 8px; }
+.gauge h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.number {
+  font: 25px/1.3 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.04em;
+}
+.number small {
+  font-size: 13px;
+  margin-left: 3px;
+  color: var(--muted);
+}
+#glowValue, #supply { color: var(--amber); }
+.track {
+  position: relative;
+  height: 10px;
+  margin: 14px 0 12px;
+  border-radius: 3px;
+  background: #1c3026;
+}
+.track::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg,
+    transparent 0 calc(5% - 2px), var(--panel) calc(5% - 2px) 5%);
+  pointer-events: none;
+}
+.fill {
+  height: 100%;
+  border-radius: 2px;
+  background: var(--green);
+}
+#chargeFill { width: 75%; }
+#glowFill { width: 50%; background: var(--amber); }
+.band {
+  position: absolute;
+  z-index: 1;
+  left: 40%;
+  width: 35%;
+  top: -4px;
+  bottom: -4px;
+  border: 1px solid #ffcd87;
+  border-radius: 2px;
+  background: #ffb45415;
+  pointer-events: none;
+}
+.legend {
+  gap: 6px;
+  font: 12px/1.5 var(--mono);
+  color: var(--muted);
+}
+.condition { color: var(--green); }
+.warning { color: var(--warn) !important; }
+.altBars {
+  display: flex;
+  gap: 5px;
+  height: 10px;
+  margin: 14px 0 12px;
+}
+.altBars i {
+  flex: 1;
+  background: #203329;
+  border-radius: 2px;
+}
+.altBars i.lit { background: #d3a567; }
+#altState { color: var(--muted); }
+.controls {
+  gap: 24px;
+  padding: 22px 26px 25px;
+  align-items: flex-end;
+}
+fieldset {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  margin-bottom: 10px;
+  padding: 0;
+  font-size: 14px;
+}
+.legendHint {
+  color: var(--muted);
+  font: 12px var(--mono);
+  margin-left: 10px;
+}
+.switch {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+.choice {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 1px solid #2a4035;
+  border-radius: 8px;
+  background: #0d1914;
+  cursor: pointer;
+}
+.choice:hover { background: #14231b; }
+.choice:has(input:checked) {
+  border-color: var(--amber);
+  background: #ffb45410;
+  color: var(--amber);
+}
+.choice:has(input:focus-visible) {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+.choice input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--amber);
+  cursor: pointer;
+}
+.choice input:focus-visible { outline: none; }
+.choice strong { display: block; font-weight: 500; }
+.choice small {
+  display: block;
+  font: 11px/1.5 var(--mono);
+  color: var(--muted);
+}
+#action {
+  min-width: 180px;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--amber);
+  border-color: var(--amber);
+  color: #171106;
+  font-weight: 600;
+}
+#action:hover { background: #ffc579; }
+#action.running {
+  border-color: #385044;
+  color: var(--text);
+  background: #122019;
+}
+#action svg { width: 18px; }
+.instructions {
+  margin: 21px 0 14px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.instructions strong { color: var(--text); font-weight: 500; }
+.foot { gap: 12px; flex-wrap: wrap; }
+.keyhelp { gap: 14px; flex-wrap: wrap; }
+.keyhelp span, .footnote {
+  font: 11px/1.8 var(--mono);
+  color: var(--muted);
+}
+kbd {
+  display: inline-block;
+  font: inherit;
+  min-width: 20px;
+  text-align: center;
+  padding: 0 4px;
+  color: #becfc0;
+  border: 1px solid #33473c;
+  border-radius: 4px;
+  background: #0c1511;
+}
+@media (max-width: 700px) {
+  .shell { width: calc(100% - 24px); padding-top: 16px; }
+  header { margin-bottom: 15px; }
+  .brand { gap: 8px; }
+  .brand svg { width: 29px; }
+  h1 span { display: none; }
+  .tool { padding: 0 10px; gap: 5px; font-size: 12px; }
+  .hud { inset: 17px 17px auto; }
+  .scene { height: 315px; min-height: 0; }
+  .gauge { padding: 16px; }
+  .gauges { grid-template-columns: 1fr 1fr; }
+  .gauge:last-child {
+    grid-column: 1 / -1;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr .65fr 1fr;
+    gap: 15px;
+    align-items: center;
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+  .gauge:last-child .legend { justify-content: flex-end; }
+  .gauge:last-child .number { font-size: 19px; }
+  .gauge:last-child .readout { gap: 10px; }
+  .altBars { margin: 0; }
+  .controls { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
+  .choice { gap: 7px; padding: 7px 5px; }
+  #action { height: 52px; }
+  .instructions { margin-top: 16px; }
+  .legend { font-size: 11px; }
+  .keyhelp { gap: 8px; }
+  .footnote { display: none; }
+}
+@media (max-width: 410px) {
+  .tool { min-width: 48px; }
+  .tool .toolText { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .gauge { padding: 13px 11px; }
+  .gauge:last-child { gap: 10px; }
+  .gauge h2 { font-size: 13px; }
+  .number { font-size: 21px; }
+  .legend { font-size: 10px; }
+  .choice { flex-direction: column; gap: 3px; text-align: center; }
+  .choice small { font-size: 10px; }
+  .controls { padding: 14px 11px; }
+  .status { font-size: 12px; }
+  .steadyTrack { width: 95px; }
+  .clock { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+<body>
+<a href="#dimmer" class="skip">skip to dimmer</a>
+<main class="shell">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <path d="M17 5Q34 2 37 16Q34 30 17 27Q12 16 17 5Z"/>
+        <path d="M3 8H11M1 16H10M3 24H11"/>
+      </svg>
+      <h1><span>01:00</span>afterglow</h1>
+    </div>
+    <div class="tools">
+      <button class="tool" id="sound" type="button" aria-label="sound" aria-pressed="false" title="toggle sound (m)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 9H7L12 5V19L7 15H3Z"/>
+          <g id="soundOff"><path d="M16 9L22 15M22 9L16 15"/></g>
+          <g id="soundOn"><path d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/></g>
+        </svg>
+        <span class="toolText" id="soundText">sound off</span>
+      </button>
+      <button class="tool" id="pause" type="button" aria-pressed="false" disabled title="pause or resume (p)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <g id="pauseIcon"><path d="M7 5V19M17 5V19" stroke-width="4"/></g>
+          <g id="resumeIcon"><path d="M6 4L19 12L6 20Z"/></g>
+        </svg>
+        <span class="toolText" id="pauseText">pause</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="dashboard" aria-label="headlight dashboard">
+    <div class="scene">
+      <svg class="art" viewBox="0 0 960 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="sky" x2="0" y2="1">
+            <stop stop-color="#08100e"/>
+            <stop offset=".68" stop-color="#14271e"/>
+            <stop offset="1" stop-color="#0b1712"/>
+          </linearGradient>
+          <linearGradient id="road" x2="0" y2="1">
+            <stop stop-color="#0d1a14"/>
+            <stop offset="1" stop-color="#070e0b"/>
+          </linearGradient>
+          <linearGradient id="night" x2="0" y2="1">
+            <stop stop-color="#060b09" stop-opacity=".38"/>
+            <stop offset=".33" stop-color="#060b09" stop-opacity="0"/>
+            <stop offset=".8" stop-color="#060b09" stop-opacity="0"/>
+            <stop offset="1" stop-color="#060b09" stop-opacity=".7"/>
+          </linearGradient>
+          <radialGradient id="horizon">
+            <stop stop-color="#66836a" stop-opacity=".18"/>
+            <stop offset="1" stop-color="#66836a" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="hood" x2="0" y2="1">
+            <stop stop-color="#20372c"/>
+            <stop offset=".7" stop-color="#14251e"/>
+            <stop offset="1" stop-color="#0b1612"/>
+          </linearGradient>
+          <linearGradient id="glass" x2="0" y2="1">
+            <stop stop-color="#172920"/>
+            <stop offset="1" stop-color="#08120f"/>
+          </linearGradient>
+          <linearGradient id="bumper" x2="0" y2="1">
+            <stop stop-color="#17271f"/>
+            <stop offset="1" stop-color="#080f0c"/>
+          </linearGradient>
+          <radialGradient id="halo">
+            <stop stop-color="#ffe6a3" stop-opacity=".92"/>
+            <stop offset=".18" stop-color="#ffc568" stop-opacity=".55"/>
+            <stop offset=".48" stop-color="#ffad43" stop-opacity=".19"/>
+            <stop offset="1" stop-color="#ff9f32" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="reflection">
+            <stop stop-color="#ffba56" stop-opacity=".42"/>
+            <stop offset=".6" stop-color="#ffad43" stop-opacity=".09"/>
+            <stop offset="1" stop-color="#ff9f32" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="lens" x2="0" y2="1">
+            <stop stop-color="#fff4c7"/>
+            <stop offset=".6" stop-color="#ffda83"/>
+            <stop offset="1" stop-color="#ffad45"/>
+          </linearGradient>
+          <pattern id="ribs" width="7" height="8" patternUnits="userSpaceOnUse">
+            <path d="M2 0V8" stroke="#6b4215" stroke-opacity=".27" stroke-width="1"/>
+          </pattern>
+          <g id="housing">
+            <path d="M-47 25L-41-22Q-40-27-34-27H35Q41-27 42-21L48 25Z" fill="#0a120f" stroke="#4a6153" stroke-width="2"/>
+            <path d="M-44-20H43L46-14H-45Z" fill="#374e40"/>
+            <rect x="-37" y="-16" width="74" height="38" rx="5" fill="#201d12" stroke="#586052" stroke-width="2"/>
+            <rect x="-32" y="-12" width="64" height="30" rx="4" fill="#51452c" stroke="#151d17"/>
+          </g>
+          <g id="light">
+            <ellipse rx="139" ry="109" fill="url(#halo)"/>
+            <rect x="-32" y="-12" width="64" height="30" rx="4" fill="url(#lens)" stroke="#ffe8ae"/>
+            <rect x="-32" y="-12" width="64" height="30" rx="4" fill="url(#ribs)"/>
+            <path d="M-29 5H29" stroke="#fff6d7" stroke-width="2" opacity=".7"/>
+            <ellipse rx="85" ry="2" fill="#ffcf78" opacity=".22"/>
+          </g>
+        </defs>
+
+        <rect width="960" height="420" fill="url(#sky)"/>
+        <ellipse cx="480" cy="220" rx="420" ry="200" fill="url(#horizon)"/>
+        <g fill="#a0b7a2" opacity=".42">
+          <circle cx="240" cy="55" r="1"/>
+          <circle cx="330" cy="120" r=".9"/>
+          <circle cx="715" cy="82" r="1.2"/>
+          <circle cx="586" cy="44" r=".75"/>
+          <circle cx="473" cy="79" r="1"/>
+          <circle cx="824" cy="135" r="1"/>
+          <circle cx="129" cy="126" r=".8"/>
+          <circle cx="380" cy="39" r=".8"/>
+          <circle cx="663" cy="139" r=".7"/>
+          <circle cx="536" cy="124" r=".8"/>
+          <circle cx="76" cy="170" r="1"/>
+        </g>
+        <path d="M0 186L67 161L111 177L173 153L238 181L303 155L373 182L434 161L515 179L610 150L684 175L763 155L856 182L922 163L960 171V245H0Z" fill="#112019"/>
+        <path d="M0 195L88 179L157 199L222 183L295 197L370 178L479 196L583 185L672 197L755 176L856 199L960 177V243H0Z" fill="#0b1712"/>
+        <path d="M0 225H960" stroke="#304539"/>
+        <g fill="#d6a86a" opacity=".55">
+          <rect x="60" y="219" width="3" height="2"/>
+          <rect x="68" y="219" width="5" height="2"/>
+          <rect x="143" y="213" width="3" height="2"/>
+          <rect x="152" y="213" width="3" height="2"/>
+          <rect x="775" y="219" width="3" height="2"/>
+          <rect x="792" y="219" width="5" height="2"/>
+          <rect x="889" y="210" width="3" height="2"/>
+          <rect x="901" y="210" width="4" height="2"/>
+        </g>
+        <path d="M0 226H960V420H0Z" fill="url(#road)"/>
+        <g stroke="#263a2f" fill="none" opacity=".58">
+          <path d="M0 245H960M0 268H960M0 301H960M0 347H960M0 407H960"/>
+          <path d="M320 226L0 358M380 226L112 420M430 226L310 420M480 226V420M530 226L650 420M580 226L848 420M640 226L960 358"/>
+        </g>
+        <g id="car">
+          <ellipse cx="480" cy="322" rx="263" ry="23" fill="#030705" opacity=".9"/>
+          <g id="reflections">
+            <ellipse cx="325" cy="343" rx="145" ry="40" fill="url(#reflection)"/>
+            <ellipse cx="635" cy="343" rx="145" ry="40" fill="url(#reflection)"/>
+            <path d="M296 325L240 385H392L354 325ZM606 325L568 385H720L664 325Z" fill="#ffb454" opacity=".035"/>
+          </g>
+          <g stroke-linejoin="round">
+            <rect x="262" y="270" width="66" height="65" rx="12" fill="#040806" stroke="#26372c" stroke-width="2"/>
+            <rect x="632" y="270" width="66" height="65" rx="12" fill="#040806" stroke="#26372c" stroke-width="2"/>
+            <path d="M296 222L332 172Q342 153 361 149Q480 133 599 149Q618 153 628 172L664 222Z" fill="#192b22" stroke="#41584a" stroke-width="2"/>
+            <path d="M320 213L350 171Q355 161 367 160Q480 148 593 160Q605 161 610 171L640 213Z" fill="url(#glass)" stroke="#53695a" stroke-width="1.4"/>
+            <path d="M364 164L342 207H365L388 161ZM400 160L378 208H389L411 159Z" fill="#a3c4aa" opacity=".045"/>
+            <path d="M480 154V207M325 207Q480 199 635 207" fill="none" stroke="#33493d" stroke-width="2"/>
+            <path d="M355 209V196Q357 182 372 182H406Q418 182 422 209M538 209Q542 182 554 182H588Q603 182 605 196V209" fill="#09120e" stroke="#1d3127"/>
+            <path d="M453 158H507V169Q480 175 453 169Z" fill="#0b1410"/>
+            <path d="M308 215L279 201L253 204Q243 208 251 215L277 220L300 224M652 215L681 201L707 204Q717 208 709 215L683 220L660 224" fill="#101d17" stroke="#43574a" stroke-width="2"/>
+            <path d="M238 267L250 236Q257 220 279 217L337 209Q480 203 623 209L681 217Q703 220 710 236L722 267L717 305Q715 316 699 318L261 318Q245 316 243 305Z" fill="url(#hood)" stroke="#44594b" stroke-width="2"/>
+            <path d="M320 219L357 215H603L640 219L666 265H294Z" fill="#16281f" stroke="#344b3d"/>
+            <path d="M390 215L377 264M570 215L583 264" stroke="#395044" fill="none"/>
+            <path d="M247 258Q480 267 713 258L718 286Q480 300 242 286Z" fill="#0a120e" stroke="#344a3b" stroke-width="2"/>
+            <path d="M242 289Q480 300 718 289L713 311L692 319H268L247 311Z" fill="url(#bumper)" stroke="#354b3d" stroke-width="2"/>
+            <path d="M266 312Q480 321 694 312" stroke="#506357" stroke-width="2"/>
+            <rect x="389" y="271" width="182" height="21" rx="5" fill="#050a08" stroke="#2c4034"/>
+            <path d="M396 278H564M396 284H564" stroke="#26392e"/>
+            <path d="M469 270L480 267L491 270L480 278Z" fill="#8a9e89"/>
+            <path d="M276 273H326V282H276ZM634 273H684V282H634Z" fill="#5e4221" stroke="#836132"/>
+            <path d="M284 277H318M642 277H676" stroke="#ffb454" opacity=".55" stroke-width="3"/>
+            <rect x="434" y="296" width="92" height="20" rx="3" fill="#101d16" stroke="#41564a"/>
+            <text x="480" y="310" text-anchor="middle" font-size="12" letter-spacing="4" fill="#859b8b" font-family="monospace">01:00</text>
+          </g>
+          <use href="#housing" x="325" y="231"/>
+          <use href="#housing" x="635" y="231"/>
+          <g id="lamps">
+            <use href="#light" x="325" y="231"/>
+            <use href="#light" x="635" y="231"/>
+          </g>
+        </g>
+        <rect width="960" height="420" fill="url(#night)"/>
+      </svg>
+
+      <div class="hud row">
+        <div>
+          <div class="eyebrow">local time</div>
+          <div class="clock" role="timer" aria-label="clock">
+            <span id="clockMinute">01:00</span><span id="clockSecond">:00</span>
+          </div>
+        </div>
+        <div class="steady">
+          <div class="eyebrow">steady glow</div>
+          <div class="steadyValue"><span id="steady">00</span><small> / 40s</small></div>
+          <div class="steadyTrack" aria-hidden="true"><div id="steadyFill"></div></div>
+        </div>
+      </div>
+      <div class="status" id="status">
+        <span class="dot" aria-hidden="true"></span>
+        <span id="statusText">ready for the night</span>
+      </div>
+    </div>
+    <div class="timeline" aria-hidden="true"><div id="elapsed"></div></div>
+
+    <div class="gauges">
+      <section class="gauge" aria-labelledby="chargeLabel">
+        <div class="readout">
+          <h2 id="chargeLabel">charge</h2>
+          <div class="number"><span id="chargeValue">75</span><small>%</small></div>
+        </div>
+        <div class="track" role="meter" id="chargeMeter" aria-labelledby="chargeLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75">
+          <div class="fill" id="chargeFill"></div>
+        </div>
+        <div class="legend">
+          <span class="condition" id="chargeState">healthy</span>
+          <span id="net">+1/s net</span>
+        </div>
+      </section>
+      <section class="gauge" aria-labelledby="glowLabel">
+        <div class="readout">
+          <h2 id="glowLabel">glow</h2>
+          <div class="number"><span id="glowValue">50</span><small>%</small></div>
+        </div>
+        <div class="track" role="meter" id="glowMeter" aria-labelledby="glowLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+          <div class="fill" id="glowFill"></div>
+          <div class="band"></div>
+        </div>
+        <div class="legend">
+          <span class="condition" id="glowState">in band</span>
+          <span>target 40–75</span>
+        </div>
+      </section>
+      <section class="gauge" aria-labelledby="altLabel">
+        <div class="readout">
+          <h2 id="altLabel">alternator</h2>
+          <div class="number"><span id="supply">4</span><small>/s</small></div>
+        </div>
+        <div class="altBars" aria-hidden="true">
+          <i class="lit"></i><i class="lit"></i><i class="lit"></i><i class="lit"></i><i></i>
+        </div>
+        <div class="legend">
+          <span id="altState">supply steady</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="controls">
+      <fieldset id="dimmer" tabindex="-1">
+        <legend>dimmer <span class="legendHint">battery draw / sec</span></legend>
+        <div class="switch">
+          <label class="choice">
+            <input type="radio" name="dimmer" value="0" aria-keyshortcuts="1">
+            <span><strong>park</strong><small>0 draw</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="dimmer" value="1" checked aria-keyshortcuts="2">
+            <span><strong>low</strong><small>3 draw</small></span>
+          </label>
+          <label class="choice">
+            <input type="radio" name="dimmer" value="2" aria-keyshortcuts="3">
+            <span><strong>high</strong><small>7 draw</small></span>
+          </label>
+        </div>
+      </fieldset>
+      <button id="action" type="button" aria-keyshortcuts="Enter">
+        <span id="actionText">start</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12H20M13 5L20 12L13 19"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <p class="instructions" id="instructions">
+    keep the headlights glowing until <strong>01:01</strong>.
+    collect <strong>40 seconds</strong> in the glow band with charge left.
+    park saves power, low fades slowly, high brings the light back.
+  </p>
+  <div class="foot">
+    <div class="keyhelp" aria-label="keyboard controls">
+      <span><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> dimmer</span>
+      <span><kbd>←</kbd> <kbd>→</kbd> switch</span>
+      <span><kbd>enter</kbd> start</span>
+      <span><kbd>p</kbd> pause</span>
+      <span><kbd>m</kbd> sound</span>
+    </div>
+    <span class="footnote">one quiet minute.</span>
+  </div>
+  <div class="sr" id="live" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+(() => {
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const radios = [...document.querySelectorAll('input[name="dimmer"]')];
+  const bars = [...document.querySelectorAll(".altBars i")];
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Integer units avoid drift: one unit is 1/20 of a gauge point.
+  const HZ = 20;
+  const STEP = 1000 / HZ;
+  const END = 60 * HZ;
+  const GOAL = 40 * HZ;
+  const DRAW = [0, 3, 7];
+  const CHANGE = [-8, -2, 10];
+  const SUPPLY = [
+    [0, 4], [8, 2], [15, 5], [21, 1], [28, 4],
+    [35, 2], [41, 5], [47, 1], [54, 3], [58, 2]
+  ];
+
+  let phase = "ready";
+  let mode = 1;
+  let ticks = 0;
+  let charge = 75 * HZ;
+  let glow = 50 * HZ;
+  let steady = 0;
+  let result = "";
+  let caution = false;
+  let supply = 4;
+  let lastTime = 0;
+  let accumulator = 0;
+  let frame = 0;
+  let previous = {};
+  let sound = false;
+  let audio, hum, humGain;
+
+  const clamp = n => Math.max(0, Math.min(100 * HZ, n));
+  const pad = n => String(n).padStart(2, "0");
+  const inBand = () => glow >= 40 * HZ && glow <= 75 * HZ;
+  const chargeCondition = () =>
+    charge <= 0 ? "empty" :
+    charge <= 15 * HZ ? "critical" :
+    charge <= 30 * HZ ? "low" : "healthy";
+  const glowCondition = () =>
+    glow < 40 * HZ ? "too dim" :
+    glow > 75 * HZ ? "too bright" : "in band";
+
+  function announce(text) {
+    $("live").textContent = text;
+  }
+
+  function alternator() {
+    let i = 0;
+    while (i + 1 < SUPPLY.length && ticks >= SUPPLY[i + 1][0] * HZ) i++;
+    supply = SUPPLY[i][1];
+    const next = SUPPLY[i + 1];
+    caution = !!next && next[1] < supply && next[0] * HZ - ticks <= 2 * HZ;
+  }
+
+  function audioInit() {
+    if (audio) return true;
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
+    try {
+      audio = new Audio();
+      hum = audio.createOscillator();
+      humGain = audio.createGain();
+      hum.type = "sine";
+      hum.frequency.value = 65;
+      humGain.gain.value = 0;
+      hum.connect(humGain).connect(audio.destination);
+      hum.start();
+      return true;
+    } catch {
+      audio = null;
+      return false;
+    }
+  }
+
+  function updateHum() {
+    if (!audio) return;
+    const now = audio.currentTime;
+    const level = sound && phase === "running" ? [0.009, 0.018, 0.029][mode] : 0;
+    hum.frequency.setTargetAtTime([54, 65, 81][mode], now, .045);
+    humGain.gain.setTargetAtTime(level, now, .035);
+  }
+
+  function click() {
+    if (!sound || !audio) return;
+    const now = audio.currentTime;
+    const osc = audio.createOscillator();
+    const gain = audio.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(640, now);
+    osc.frequency.exponentialRampToValueAtTime(170, now + .045);
+    gain.gain.setValueAtTime(.055, now);
+    gain.gain.exponentialRampToValueAtTime(.0001, now + .06);
+    osc.connect(gain).connect(audio.destination);
+    osc.start(now);
+    osc.stop(now + .065);
+  }
+
+  function toggleSound() {
+    if (!sound) {
+      if (!audioInit()) {
+        announce("sound unavailable");
+        return;
+      }
+      audio.resume().catch(() => {});
+    }
+    sound = !sound;
+    $("sound").setAttribute("aria-pressed", sound);
+    $("soundText").textContent = sound ? "sound on" : "sound off";
+    updateHum();
+    click();
+  }
+
+  function setMode(index, focus = false) {
+    if (index < 0 || index > 2) return;
+    const changed = index !== mode;
+    mode = index;
+    radios[index].checked = true;
+    if (focus) radios[index].focus({preventScroll: true});
+    if (changed) click();
+    updateHum();
+    render();
+  }
+
+  function updateConditions() {
+    const next = {
+      charge: chargeCondition(),
+      glow: glowCondition(),
+      warning: caution,
+      supply,
+      goal: steady >= GOAL
+    };
+    const messages = [];
+    if (phase === "running") {
+      if (previous.glow !== undefined && next.glow !== previous.glow)
+        messages.push("glow " + next.glow);
+      if (previous.charge !== undefined && next.charge !== previous.charge)
+        messages.push("charge " + next.charge);
+      if (next.warning && !previous.warning)
+        messages.push("alt down soon");
+      if (previous.supply !== undefined && next.supply !== previous.supply)
+        messages.push("alternator " + supply + " per second");
+      if (next.goal && !previous.goal)
+        messages.push("40 seconds steady, keep charge above zero");
+    }
+    previous = next;
+    if (messages.length) announce(messages.join(". "));
+  }
+
+  function render() {
+    const seconds = Math.floor(ticks / HZ);
+    const battery = charge / HZ;
+    const brightness = glow / HZ;
+    const displayCharge = charge > 0 ? Math.max(1, Math.round(battery)) : 0;
+    const displayGlow = glow < 40 * HZ ? Math.floor(brightness) :
+      glow > 75 * HZ ? Math.ceil(brightness) : Math.round(brightness);
+    const net = supply - DRAW[mode];
+
+    $("clockMinute").textContent = seconds >= 60 ? "01:01" : "01:00";
+    $("clockSecond").textContent = ":" + pad(seconds % 60);
+    $("steady").textContent = pad(Math.floor(steady / HZ));
+    $("steadyFill").style.width = Math.min(100, steady / GOAL * 100) + "%";
+    $("elapsed").style.width = ticks / END * 100 + "%";
+
+    $("chargeValue").textContent = displayCharge;
+    $("glowValue").textContent = displayGlow;
+    $("chargeFill").style.width = battery + "%";
+    $("glowFill").style.width = brightness + "%";
+    $("chargeFill").style.background = battery <= 15 ? "var(--warn)" : "var(--green)";
+    $("chargeMeter").setAttribute("aria-valuenow", battery.toFixed(2));
+    $("glowMeter").setAttribute("aria-valuenow", brightness.toFixed(2));
+    $("chargeMeter").setAttribute("aria-valuetext", displayCharge + " percent, " + chargeCondition());
+    $("glowMeter").setAttribute("aria-valuetext", displayGlow + " percent, " + glowCondition() + ", target 40 to 75");
+    $("chargeState").textContent = chargeCondition();
+    $("chargeState").classList.toggle("warning", battery <= 30);
+    $("glowState").textContent = glowCondition();
+    $("glowState").classList.toggle("warning", !inBand());
+    $("net").textContent = (net > 0 ? "+" : "") + net + "/s net";
+    $("supply").textContent = supply;
+    bars.forEach((bar, i) => bar.classList.toggle("lit", i < supply));
+    $("altState").textContent = caution ? "alt down soon" : "supply steady";
+    $("altState").classList.toggle("warning", caution);
+
+    const intensity = charge === 0 ? 0 : brightness / 100;
+    $("lamps").style.opacity = Math.pow(intensity, .72);
+    $("reflections").style.opacity = intensity;
+
+    let message = "ready for the night";
+    let kind = "";
+    if (phase === "running") {
+      if (caution) {
+        message = "alt down soon";
+        kind = "bad";
+      } else if (battery <= 15) {
+        message = "charge critical";
+        kind = "bad";
+      } else if (!inBand()) {
+        message = glowCondition();
+        kind = "bad";
+      } else {
+        message = steady >= GOAL ? "steady goal met" : "steady glow";
+        kind = "good";
+      }
+    } else if (phase === "paused") {
+      message = "paused";
+    } else if (phase === "done") {
+      message = result;
+      kind = "result" + (result === "still shining" ? " good" : "");
+    }
+
+    $("status").className = "status " + kind;
+    $("statusText").textContent = message;
+    $("pause").disabled = phase === "ready" || phase === "done";
+    $("pause").setAttribute("aria-pressed", phase === "paused");
+    $("pauseText").textContent = phase === "paused" ? "resume" : "pause";
+    $("actionText").textContent = ({
+      ready: "start", running: "pause", paused: "resume", done: "try again"
+    })[phase];
+    $("action").classList.toggle("running", phase === "running");
+  }
+
+  function finish() {
+    phase = "done";
+    result = charge <= 0 ? "battery needs a minute" :
+      steady >= GOAL ? "still shining" : "a little dim tonight";
+    caution = false;
+    cancelAnimationFrame(frame);
+    updateHum();
+    render();
+    announce(result + ". " + Math.floor(steady / HZ) +
+      " seconds steady. " + Math.ceil(charge / HZ) + " percent charge left.");
+  }
+
+  function step() {
+    charge = clamp(charge + supply - DRAW[mode]);
+    glow = clamp(glow + CHANGE[mode]);
+    ticks++;
+    if (inBand() && charge > 0) steady++;
+    alternator();
+    if (charge <= 0 || ticks >= END) {
+      finish();
+      return;
+    }
+    updateConditions();
+  }
+
+  function loop(now) {
+    if (phase !== "running") return;
+    accumulator += Math.max(0, now - lastTime);
+    lastTime = now;
+    let redraw = false;
+
+    while (accumulator >= STEP && phase === "running") {
+      accumulator -= STEP;
+      step();
+      if (!reduced.matches || ticks % 10 === 0) redraw = true;
+    }
+    if (phase !== "running") return;
+    if (redraw) render();
+    frame = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (document.hidden) return;
+    if (phase === "done") {
+      mode = 1;
+      radios[1].checked = true;
+    }
+    ticks = steady = 0;
+    charge = 75 * HZ;
+    glow = 50 * HZ;
+    accumulator = 0;
+    result = "";
+    previous = {};
+    alternator();
+    phase = "running";
+    updateConditions();
+    render();
+    updateHum();
+    click();
+    announce("started. keep glow between 40 and 75 for 40 seconds.");
+    lastTime = performance.now();
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(loop);
+  }
+
+  function pause(hidden = false) {
+    if (phase !== "running") return;
+    phase = "paused";
+    cancelAnimationFrame(frame);
+    updateHum();
+    if (!hidden) click();
+    render();
+    announce(hidden ? "paused, tab hidden" : "paused");
+  }
+
+  function resume() {
+    if (phase !== "paused" || document.hidden) return;
+    phase = "running";
+    lastTime = performance.now();
+    updateHum();
+    click();
+    render();
+    announce("resumed. " + glowCondition() + ". " + chargeCondition() + " charge.");
+    frame = requestAnimationFrame(loop);
+  }
+
+  function togglePause() {
+    if (phase === "running") pause();
+    else if (phase === "paused") resume();
+  }
+
+  function action() {
+    if (phase === "running" || phase === "paused") togglePause();
+    else start();
+  }
+
+  radios.forEach((radio, index) => {
+    radio.addEventListener("change", () => {
+      if (radio.checked) setMode(index);
+    });
+  });
+  $("action").addEventListener("click", action);
+  $("pause").addEventListener("click", () => togglePause());
+  $("sound").addEventListener("click", toggleSound);
+
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.ctrlKey || event.metaKey ||
+        event.isComposing || event.defaultPrevented) return;
+    const key = event.key.toLowerCase();
+
+    if (["1", "2", "3"].includes(key)) {
+      event.preventDefault();
+      setMode(Number(key) - 1, true);
+    } else if (["arrowleft", "arrowright", "arrowup", "arrowdown"].includes(key)) {
+      // Native radio navigation remains available when a radio has focus.
+      if (radios.includes(event.target)) return;
+      event.preventDefault();
+      const delta = key === "arrowright" || key === "arrowdown" ? 1 : -1;
+      setMode((mode + delta + 3) % 3, true);
+    } else if (key === "enter") {
+      if (event.target.closest("button, a")) {
+        if (event.repeat) event.preventDefault();
+        return;
+      }
+      event.preventDefault();
+      if (!event.repeat) action();
+    } else if (key === "p" || key === "m") {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (key === "p") togglePause();
+      else toggleSound();
+    }
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause(true);
+  });
+
+  // Keep the entire car in view on narrow screens.
+  function fitScene() {
+    const scene = document.querySelector(".scene");
+    const art = document.querySelector(".art");
+    const ratio = scene.clientWidth / scene.clientHeight;
+    art.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    if (ratio < 1.55) {
+      const scale = Math.min(1, ratio * 420 / 550);
+      $("car").setAttribute("transform",
+        "translate(480 250) scale(" + scale + ") translate(-480 -250)");
+    } else {
+      $("car").removeAttribute("transform");
+    }
+  }
+
+  if ("ResizeObserver" in window) {
+    new ResizeObserver(fitScene).observe(document.querySelector(".scene"));
+  } else {
+    window.addEventListener("resize", fitScene);
+  }
+  fitScene();
+  alternator();
+  render();
+})();
+</script>
+</body>
+</html>
